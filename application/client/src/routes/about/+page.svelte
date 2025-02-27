@@ -14,7 +14,7 @@
 <div class="team">
 {#each team as member}
     <a href="about/{member.name}" class="card">
-        <img src="image/profile_{member.name}" alt={member.name} />
+        <img src="image/profile_{member.name}.jpg" alt={member.name} />
         <h2>{member.name}</h2>
         <p>{member.role}</p>
     </a>
