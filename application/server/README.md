@@ -17,18 +17,18 @@ virtualenv env
 ```
 
 (initializes a python virtual environment in a new folder called ".env")
-Install Required packages:
+#### Install Required packages:
 ```bash
 pip install -r requirements.txt
 ```
 
 ### Running the Server (locally):
-When starting a new session (if using virtualenv):
+#### When starting a new session (if using virtualenv):
 ```bash
 ./env/Scripts/Activate
 ```
- in order to activate your python virtual environment with all of the packages you installed
- Start Server:
- ```bash
+#### in order to activate your python virtual environment with all of the packages you installed
+#### Start Server:
+```bash
 python server.py
 ```
