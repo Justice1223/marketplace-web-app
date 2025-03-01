@@ -1,20 +1,16 @@
 <script>
-    let team = [
-      { name: "Ryan", role: "Team Leader" },
-      { name: "Carter", role: "Front End" },
-      { name: "Zari", role: "Back End" },
-      { name: "Nipun", role: "Back End" },
-      { name: "Aaron", role: "Github Master" }
-    ];
+    import ProfileImage from "$lib/ProfileImage.svelte";
+
+    const {data} = $props();
 </script>
-  
+
 <h1 class="centered">About Us</h1>
 <p class="centered">We are a group of five student working together.</p>
 
 <div class="team">
-{#each team as member}
+{#each data.team as member}
     <a href="about/{member.name}" class="card">
-        <img src="image/profile_{member.name}" alt={member.name} />
+        <ProfileImage imageSrc={member.img} altText="{member.name}'s Profile" />
         <h2>{member.name}</h2>
         <p>{member.role}</p>
     </a>
@@ -46,13 +42,6 @@ h1 {
     border-radius: 8px;
     text-align: center;
     box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-.card img {
-    border-radius: 50%;
-    width: 80px;
-    height: 80px;
-    object-fit: cover;
 }
 
 .card h2 {
