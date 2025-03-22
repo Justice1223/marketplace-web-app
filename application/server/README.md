@@ -13,7 +13,7 @@ python -m venv env
 Other:
 ```bash
 virtualenv env
-./env/bin/activate
+. env/bin/activate
 ```
 
 (initializes a python virtual environment in a new folder called ".env")
