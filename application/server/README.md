@@ -16,6 +16,12 @@ virtualenv env
 . env/bin/activate
 ```
 
+### Update packages:
+#### IMPORTANT: Make sure you are in the VIRTUALENV before doing this!
+```bash
+pip freeze > requirements.txt
+```
+
 (initializes a python virtual environment in a new folder called ".env")
 #### Install Required packages:
 ```bash
