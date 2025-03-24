@@ -7,3 +7,4 @@ You are free to organize the contents of the folder as you see fit. But remember
 
 ## Please use the rest of the README.md to store important information for your team's application.
 
+Separate setup and build/run instructions can be found for the Flask backend, as well as the SvelteKit backend/frontend portion in the server and client folder's readme's respectively.

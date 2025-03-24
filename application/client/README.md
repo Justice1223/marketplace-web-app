@@ -1,8 +1,4 @@
 ## Developing
-If you wish to build the production version of the application on your local machine, you must additionally run:
-```bash
-npm i -D @sveltejs/adapter-node
-```
 
 This is because the production build runs on a standalone node server which requires a sveltekit to node adapter to function.
 
@@ -13,6 +9,11 @@ npm run dev
 
 # or start the server and open the app in a new browser tab
 npm run dev -- --open
+```
+
+If you wish to build the production version of the application on your local machine, you must additionally run:
+```bash
+npm i -D @sveltejs/adapter-node
 ```
 
 ## Building
