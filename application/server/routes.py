@@ -5,7 +5,7 @@ from mysql.connector import Error
 
 
 app = Flask(__name__)
-CORS(app, origins="http://localhost:5173")
+CORS(app, origins=["http://localhost:5173", "http://localhost:3000", "https://ralgazi.com"])
 
 @app.route("/api/categories", methods=["GET"])
 def get_categories():

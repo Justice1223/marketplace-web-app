@@ -1,2 +1,4 @@
 .env
 ploob.py
+
+__pycache__
