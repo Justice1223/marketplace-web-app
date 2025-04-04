@@ -1,2 +1,2 @@
-
-export const origin = "http://localhost:5000"
+import { PUBLIC_API_ORIGIN } from "$env/static/public";
+export const origin = PUBLIC_API_ORIGIN;

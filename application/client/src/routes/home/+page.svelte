@@ -5,6 +5,7 @@
   let search = $state("");
   let searchCategory = $state("");
   let results = $state([]);
+  let resultsCount = $state(0);
 
   async function searchItems() {
     let res = null;
@@ -13,8 +14,13 @@
     } else {
       res = await fetch(`${origin}/api/search?q=${search}`);
     }
+
+    if (!res.ok) return;
     
-    results = await res.json();
+    const resObj = await res.json();
+
+    results = resObj["results"];
+    resultsCount = resObj["count"];
   }
 </script>
   
@@ -47,7 +53,7 @@
   
     <!-- Results Grid -->
     <section class="results">
-      <h2>Results</h2>
+      <h2>Results: {resultsCount}</h2>
       <div class="grid">
         {#each results as result}
           <div class="item">

@@ -21,39 +21,6 @@ def get_db_connection():
         password='P00l#!NFO0!All'  
     )
 
-@app.route('/api/list', methods=['GET'])
-def list_items():
-    # get category and query from query params
-    category = request.args.get('category') 
-    query = request.args.get('query')
-    
-    connection = None
-    cursor = None
-    
-    try:
-        connection = get_db_connection()
-        cursor = connection.cursor(dictionary=True)
-        base_query = "SELECT * FROM items WHERE 1=1"  
-        params = []
-        if category:
-            base_query += " AND category LIKE %s"
-            params.append(f'%{category}%')
-        if query:
-            base_query += " AND (name LIKE %s OR description LIKE %s)"
-            params.append(f'%{query}%')
-            params.append(f'%{query}%')
-        cursor.execute(base_query, tuple(params))  
-        items = cursor.fetchall()
-        # filtered items becomes JSON object 
-        return jsonify(items)  
-    except Error as e:
-        return jsonify({"error": str(e)}), 500
-    finally:
-        if connection == None or cursor == None: return
-        if connection.is_connected():
-            cursor.close()
-            connection.close()
-
 @app.route('/api/search', methods=['GET'])
 def search_items():
     # get category and query from query params
@@ -77,7 +44,12 @@ def search_items():
             params.append(f'%{query}%')
             params.append(f'%{query}%')
         cursor.execute(base_query, tuple(params))
-        results = cursor.fetchall()
+        
+        listings = cursor.fetchall()
+        results = {
+            "results": listings,
+            "count": len(listings)
+        }
 
         # filtered items becomes JSON object 
         return jsonify(results)
