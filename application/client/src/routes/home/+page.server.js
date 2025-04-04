@@ -1,6 +1,6 @@
 import {origin} from "$lib/origin.js"
 
-export const load = async({fetch}) => {
+export const load = async() => {
     const categories = await fetch(`${origin}/api/categories`);
     
     if (!categories.ok) {
