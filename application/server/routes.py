@@ -1,8 +1,15 @@
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 import mysql.connector
 from mysql.connector import Error
 
+
 app = Flask(__name__)
+CORS(app, origins="http://localhost:5173")
+
+@app.route("/api/categories", methods=["GET"])
+def get_categories():
+    return jsonify(["BOOKS", "ELECTRONICS", "FURNITURE"])
 
 # MySQL database connection configuration
 def get_db_connection():

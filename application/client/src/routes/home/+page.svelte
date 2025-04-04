@@ -1,16 +1,31 @@
 <script>
-    let search = '';
-    let categories = ['Books', 'Electronics', 'Clothing'];
-  </script>
+  import {origin} from "$lib/origin.js"
+  let props = $props();
+
+  let search = $state("");
+  let searchCategory = $state("");
+  let results = $state([]);
+
+  async function searchItems() {
+    let res = null;
+    if (searchCategory !== "") {
+      res = await fetch(`${origin}/api/search?q=${search}&c=${searchCategory}`);
+    } else {
+      res = await fetch(`${origin}/api/search?q=${search}`);
+    }
+    
+    results = await res.json();
+  }
+</script>
   
   <!-- Header -->
   <header class="header">
     <a href="/" class="home-icon">🏠</a>
-    <input type="text" bind:value={search} placeholder="Search..." />
-    <button class="search-btn">🔍</button>
+    <input type="text" onsubmit={searchItems} bind:value={search} placeholder="Search..." />
+    <button class="search-btn" onclick={searchItems}>🔍</button>
     <div class="auth-buttons">
-      <a href="/Login">Login</a>
-      <a href="/Register">Register</a>
+      <a href="login">Login</a>
+      <a href="register">Register</a>
     </div>
   </header>
   
@@ -20,11 +35,12 @@
     <aside class="sidebar">
       <h2>Filters</h2>
       <h3>Categories</h3>
-      {#each categories as category}
-        <select>
-          <option>{category}</option>
+        <select bind:value={searchCategory} >
+          <option value="">-- Select a Category --</option>
+          {#each props.data.categories as category}
+            <option value="{category}">{category}</option>
+          {/each}
         </select>
-      {/each}
       <h3>Pricing</h3>
       <input type="range" min="0" max="500" />
     </aside>
@@ -33,9 +49,11 @@
     <section class="results">
       <h2>Results</h2>
       <div class="grid">
-        {#each Array(6) as _, i}
+        {#each results as result}
           <div class="item">
-            <img src="https://via.placeholder.com/150" alt="Item {i+1}" />
+            <img src="https://via.placeholder.com/150" alt="Item" />
+            <h4>{result.prod_name}</h4>
+            <p>{result.details_text}</p>
           </div>
         {/each}
       </div>

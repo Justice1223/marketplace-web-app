@@ -20,7 +20,7 @@
   <input type="password" placeholder="Password" bind:value={password} />
 <!-- Not having reset password page yet -->
   <div class="extra-links">
-    <a href="#" class="forgot">Forgot Password?</a>
+    <a href="/" class="forgot">Forgot Password?</a>
   </div>
 
   <button on:click={handleLogin}>Login</button>
