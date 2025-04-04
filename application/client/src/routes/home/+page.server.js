@@ -1,8 +1,7 @@
-import {origin} from "$lib/origin.js"
+import {local} from "$lib/origin.js"
 
 export const load = async() => {
-    console.log(origin);
-    const categories = await fetch(`${origin}/api/categories`);
+    const categories = await fetch(`${local}/api/categories`);
     
     if (!categories.ok) {
         return { categories: [] }
