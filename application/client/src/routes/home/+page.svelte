@@ -57,8 +57,9 @@
       <div class="grid">
         {#each results as result}
           <div class="item">
-            <img src="https://ralgazi.com/images/gatsby.jpg" alt="Item" />
+            <img src="https://ralgazi.com/images/{result.prod_images}" alt="Item" />
             <h4>{result.prod_name}</h4>
+            <h6>Category: {result.category_name}</h6>
             <p>{result.details_text}</p>
           </div>
         {/each}
