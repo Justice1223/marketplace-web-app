@@ -57,7 +57,7 @@
       <div class="grid">
         {#each results as result}
           <div class="item">
-            <img src="https://via.placeholder.com/150" alt="Item" />
+            <img src="https://ralgazi.com/images/gatsby.jpg" alt="Item" />
             <h4>{result.prod_name}</h4>
             <p>{result.details_text}</p>
           </div>

@@ -21,22 +21,21 @@ ubuntu@ralgazi.com
 The private key may be found in the id_dsa file in this folder
 ```
 
-### Note: The Database has not yet been fully configured since the professor encouraged us to leave it for a future milestone
 4. Database URL or IP and port used.
 ```
-N/A
+spxcsci.com:3306
 ```
 5. Database username
 ```
-N/A
+project
 ```
 6. Database password
 ```
-N/A
+P00l#!NFO0!All
 ```
 7. Database name (basically the name that contains all your tables)
 ```
-N/A
+648_database
 ```
 
 # Most important things to Remember
