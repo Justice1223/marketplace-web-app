@@ -36,5 +36,5 @@ pip install -r requirements.txt
 #### in order to activate your python virtual environment with all of the packages you installed
 #### Start Server:
 ```bash
-python server.py
+python routes.py
 ```
