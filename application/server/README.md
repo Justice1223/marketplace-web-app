@@ -16,17 +16,19 @@ virtualenv env
 . env/bin/activate
 ```
 
+#### Install Required packages:
+```bash
+pip install -r requirements.txt
+```
+
 ### Update packages:
+#### IMPORTANT: Do not do this step unless you are deveoping the backend AND you have already run the install packages step
 #### IMPORTANT: Make sure you are in the VIRTUALENV before doing this!
 ```bash
 pip freeze > requirements.txt
 ```
 
-(initializes a python virtual environment in a new folder called ".env")
-#### Install Required packages:
-```bash
-pip install -r requirements.txt
-```
+
 
 ### Running the Server (locally):
 #### When starting a new session (if using virtualenv):
