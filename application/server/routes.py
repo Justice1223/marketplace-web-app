@@ -26,6 +26,7 @@ def get_db_connection():
         password='P00l#!NFO0!All'  
     )
 
+# search api route
 @app.route('/api/search', methods=['GET'])
 def search_items():
     # get category and query from query params
@@ -66,6 +67,7 @@ def search_items():
                 cursor.close()
                 connection.close()
 
+# fetch all items from database
 def fetch_all():
     connection = None
     cursor = None
