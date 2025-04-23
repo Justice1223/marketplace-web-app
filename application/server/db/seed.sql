@@ -12,6 +12,31 @@ INSERT INTO Location (location_name, longitude, latitude) VALUES
 ('Thornton Hall', -122.4783, 37.7225),
 ('Fine Arts Building', -122.4765, 37.7216);
 
+-- Generate 100 User records with a stored procedure
+DELIMITER //
+CREATE PROCEDURE generate_users()
+BEGIN
+    DECLARE i INT DEFAULT 14;
+    WHILE i <= 100 DO
+        INSERT INTO User (username, email, first_name, last_name, profile_avatar, registration_flag, user_rating_buyer, user_rating_seller)
+        VALUES (
+            CONCAT('user', i),
+            CONCAT('user', i, '@sfsu.edu'),
+            CONCAT('FirstName', i),
+            CONCAT('LastName', i),
+            CONCAT('avatar', i, '.jpg'),
+            IF(i % 10 = 0, 'N', 'Y'),
+            ROUND(RAND() * 5, 2),
+            ROUND(RAND() * 5, 2)
+        );
+        SET i = i + 1;
+    END WHILE;
+END //
+DELIMITER ;
+
+CALL generate_users();
+DROP PROCEDURE generate_users;
+
 
 
 
