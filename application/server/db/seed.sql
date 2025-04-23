@@ -37,6 +37,29 @@ DELIMITER ;
 CALL generate_users();
 DROP PROCEDURE generate_users;
 
+-- Generate 100 Creds records for registered users
+DELIMITER //
+CREATE PROCEDURE generate_creds()
+BEGIN
+    DECLARE i INT DEFAULT 7;
+    WHILE i <= 100 DO
+        -- Only create credentials for registered users (registration_flag = 'Y')
+        IF (SELECT registration_flag FROM User WHERE user_id = i and user_id not in (11,12,13)) = 'Y' THEN
+            INSERT INTO Creds (user_id, email, password, password_hint)
+            VALUES (
+                i,
+                (SELECT email FROM User WHERE user_id = i),
+                CONCAT(SHA2('password', 256), i), -- Simulating hashed passwords
+                CONCAT('Hint for user', i)
+            );
+        END IF;
+        SET i = i + 1;
+    END WHILE;
+END //
+DELIMITER ;
+
+CALL generate_creds();
+DROP PROCEDURE generate_creds;
 
 
 
