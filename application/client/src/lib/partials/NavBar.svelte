@@ -26,7 +26,7 @@
   </ul>
 </nav>
 
-<style lang="scss">
+<style>
   .nav-left {
     display: flex;
     flex-direction: row;
