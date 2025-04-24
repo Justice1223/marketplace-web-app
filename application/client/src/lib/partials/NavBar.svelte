@@ -1,0 +1,116 @@
+<script>
+    import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+    import logo from "$lib/images/logo.png"
+</script>
+
+<nav>
+  <ul>
+    <li class="nav-left">
+      <div class="home-icon">
+        <a href="/">
+            <img src={logo} alt="Gator Exchange">
+        </a>
+      </div>
+      <div class="nav-search-area">
+        <input type="text" class="nav-input" size="60" placeholder="Enter text to search..." />
+        <button>
+            <MaterialSymbol name="search" />
+        </button>
+      </div>
+    </li>
+    <li>
+      <button class="button-navbar button-transparent">Login</button>
+      <button class="button-navbar button-golden">
+        <MaterialSymbol name="add_circle" />Create Listing</button>
+    </li>
+  </ul>
+</nav>
+
+<style lang="scss">
+  .nav-left {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    min-width: 75%;
+    height: 100%;
+  }
+
+  .nav-input {
+    padding: 0.2em 0.6em;
+    border: none;
+    font-size: 1.2em;
+  }
+
+  .button-navbar {
+    padding: 0 1.5em;
+    min-height: 2.8em;
+    font-size: 12pt;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .button-transparent {
+    background-color: transparent;
+    border: 0.1em solid lightgray;
+    color: white
+  }
+
+  .button-golden {
+    background-color: #fc3;
+    border: 0;
+    color: black;
+  }
+
+  .home-icon {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 2em 0 0.4em;
+  }
+
+  .home-icon img {
+    height: 100%;
+    max-height: 5em;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    height: 6em;
+    padding: 0;
+    padding-right: 2.5em;
+    margin: 0;
+    width: 100%;
+    align-items: center;
+  }
+  ul > li {
+    list-style: none;
+    display: flex;
+    flex-direction: row;
+    gap: 0.3em;
+  }
+
+  .nav-search-area {
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    gap: 0.3em;
+  }
+
+  .nav-search-area > button {
+    border: none;
+    padding: 0.2em 0.4em;
+  }
+
+  nav {
+    background-color: #231161;
+    border-bottom: 0.3em solid #140a38;
+    align-items: center;
+    display:flex;
+ }
+</style>
