@@ -1,10 +1,15 @@
 <script>
   import placeholder from "$lib/images/placeholder.jpg";
   import MaterialSymbol from "./MaterialSymbol.svelte";
+  import { goto } from "$app/navigation";
   let { name } = $props();
+
+  function navigateToProduct() {
+    goto(`/ProductPage?name=${encodeURIComponent(name)}`);
+  }
 </script>
 
-<div class="listing-icon-container">
+<div class="listing-icon-container" on:click={navigateToProduct} role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && navigateToProduct()}>
   <img src={placeholder} alt="Placeholder" />
   <h5>{name}</h5>
   <ul class="attributes-info-top">
@@ -27,6 +32,17 @@
     align-items: center;
     padding: 1.6em 0;
     box-shadow: -1px 3px 6px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .listing-icon-container:hover {
+    transform: translateY(-5px);
+  }
+
+  .listing-icon-container:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
   }
 
   .listing-icon-container > img {
