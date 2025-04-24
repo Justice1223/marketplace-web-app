@@ -2,6 +2,7 @@
   import backgroundImg from "$lib/images/home-bg.png";
   import QuickSearch from "$lib/partials/QuickSearch.svelte";
   import PopularCategories from "$lib/partials/PopularCategories.svelte";
+  import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
 </script>
 
 <div>
@@ -18,6 +19,7 @@
     </div>
   </div>
   <QuickSearch />
+  <FeaturedListings />
 </div>
 
 <style>
@@ -55,6 +57,13 @@
       margin: 0;
     }
 
+    h2 {
+        font-size: 2.4em;
+        font-weight: 400;
+        color: black;
+        margin: 0;
+    }
+
     h3 {
       margin: 0;
     }
@@ -65,9 +74,16 @@
       margin: 0;
     }
 
+    h5 {
+        margin: 0;
+    }
+
     * {
       color: white;
       font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+      /** VARIABLES */
+      --color-darkblue-1: #140a38;
     }
 
     .goldenrod {

@@ -1,10 +1,16 @@
+<script>
+  import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+
+</script>
 <div class="centered-container">
   <div class="search-container">
     <form>
       <input type="text" size="50" placeholder="Find what you need..."/>
       <select>
-        <option>Categories</option>
-        <option>Potato</option>
+        <option>Category</option>
+        <option>Books</option>
+        <option>Electronics</option>
+        <option>Furniture</option>
       </select>
       <input type="submit" value="Search Now">
     </form>
@@ -36,12 +42,30 @@
     color: gray;
   }
 
+  input[type="submit"] {
+    padding: 0 2em;
+    background-color: goldenrod;
+    color: white;
+    border: none;
+    font-size: 16pt;
+  }
+
+  select {
+    font-size: 11pt;
+    color: gray;
+    padding-right: 10em;
+  }
+
   form {
     width: 100%;
     display: flex;
     flex-direction: row;
     justify-content: center;
-    gap: 1em;
+    gap: 0.2em;
+  }
+
+  form input {
+    border: 0.1em solid darkgray;
   }
 
   * {
