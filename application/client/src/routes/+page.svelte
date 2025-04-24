@@ -3,6 +3,7 @@
   import QuickSearch from "$lib/partials/QuickSearch.svelte";
   import PopularCategories from "$lib/partials/PopularCategories.svelte";
   import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
+  import CategoryOverview from "$lib/partials/CategoryOverview.svelte";
 </script>
 
 <div>
@@ -20,6 +21,7 @@
   </div>
   <QuickSearch />
   <FeaturedListings />
+  <CategoryOverview />
 </div>
 
 <style>

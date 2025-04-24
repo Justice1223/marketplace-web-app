@@ -4,7 +4,6 @@
 
 <div class="popular-categories-container">
   <h3>FEATURED CATEGORIES</h3>
-  <hr>
   <div class="categories-container">
     <button><MaterialSymbol --color="lightgray" name="menu_book"/>Books</button>
     <button><MaterialSymbol --color="lightgray" name="memory"/>Electronics</button>
@@ -27,6 +26,10 @@
         flex-direction: row;
         gap: 0.4em;
     }
+    
+    h3 {
+        padding-bottom: 0.6em;
+    }
 
     button {
         background-color: transparent;
@@ -39,9 +42,4 @@
         gap: 0.3em;
     }
     
-    hr {
-        width: 100%;
-        color: lightgray;
-        font-weight: 50;
-    }
 </style>
