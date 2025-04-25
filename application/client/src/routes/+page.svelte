@@ -15,9 +15,6 @@
       <div class="header-text-container">
         <h1><span class="goldenrod">Gator</span> Exchange</h1>
         <h4><i>SFSU buy and sell made easy</i></h4>
-        <button class="create-listing-btn" on:click={() => window.location.href = '/listing/create'}>
-          Create New Listing ➕
-        </button>
       </div>
       <PopularCategories />
     </div>
@@ -55,60 +52,30 @@
     align-items: center;
   }
 
-  .create-listing-btn {
-    margin-top: 1rem;
-    padding: 0.75rem 1.5rem;
-    font-size: 1.1rem;
-    background-color: #007BFF;
+  h1 {
+    font-size: 5em;
+    font-weight: 600;
+    margin: 0;
     color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background-color 0.2s;
   }
 
-  .create-listing-btn:hover {
-    background-color: #0056b3;
+
+  h4 {
+    font-size: 1.6em;
+    font-weight: 350;
+    margin: 0;
+    color: white;
   }
 
-  :global {
-    h1 {
-      font-size: 5em;
-      font-weight: 600;
-      margin: 0;
-    }
 
-    h2 {
-        font-size: 2.4em;
-        font-weight: 400;
-        color: black;
-        margin: 0;
-    }
+  * {
+    font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-    h3 {
-      margin: 0;
-    }
+    /** VARIABLES */
+    --color-darkblue-1: #140a38;
+  }
 
-    h4 {
-      font-size: 1.6em;
-      font-weight: 350;
-      margin: 0;
-    }
-
-    h5 {
-        margin: 0;
-    }
-
-    * {
-      color: white;
-      font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
-
-      /** VARIABLES */
-      --color-darkblue-1: #140a38;
-    }
-
-    .goldenrod {
-        color: goldenrod;
-    }
+  .goldenrod {
+    color: goldenrod;
   }
 </style>

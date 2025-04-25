@@ -21,6 +21,10 @@
         min-width: 35%;
     }
 
+    h3 {
+        color: white;
+    }
+
     .categories-container {
         display: flex;
         flex-direction: row;

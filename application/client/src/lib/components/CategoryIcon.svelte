@@ -3,11 +3,11 @@
     let {name, symbol} = $props();
 </script>
 
-<div class="category-icon-container">
+<a href="/search" class="category-icon-container">
     <MaterialSymbol name={symbol} />
     <h3>{name}</h3>
     <p>100+ items</p>
-</div>
+</a>
 
 <style>
     .category-icon-container {

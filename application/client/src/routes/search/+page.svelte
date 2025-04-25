@@ -1,4 +1,3 @@
-# Search Results Page
 <script>
     import { onMount } from 'svelte';
     import ListingIcon from '$lib/components/ListingIcon.svelte';
@@ -61,39 +60,24 @@
     // Price range
     let priceRange = '$10 - $5000';
 
-    // Condition filters
-    const conditions = [
-        'Brand New',
-        'Almost New',
-        'Gently New',
-        'Barely New'
-    ];
-    let selectedConditions = [];
 
+    /**
+   * @param {string} mode
+   */
     function toggleView(mode) {
         viewMode = mode;
     }
 
+    /**
+   * @param {{ target: { value: string; }; }} event
+   */
     function handleSort(event) {
         sortBy = event.target.value;
     }
 </script>
 
 <div class="search-results-container">
-    <!-- Search Header -->
-    <div class="search-header">
-        <div class="search-bar">
-            <input type="text" placeholder="What are you looking for" bind:value={searchQuery}>
-            <select bind:value={selectedCategory}>
-                <option value="">Category</option>
-                {#each categories as category}
-                    <option value={category.name}>{category.name}</option>
-                {/each}
-            </select>
-            <input type="text" placeholder="Location" bind:value={selectedLocation}>
-            <button class="search-button">Search Now</button>
-        </div>
-    </div>
+   
 
     <!-- Results Content -->
     <div class="results-content">
@@ -129,36 +113,20 @@
                 </ul>
             </section>
 
-            <!-- Show Products -->
-            <section class="filter-section">
-                <h3>Show Products</h3>
-                <select class="filter-select">
-                    <option>Popularity</option>
-                    <option>Newest First</option>
-                    <option>Price: Low to High</option>
-                    <option>Price: High to Low</option>
-                </select>
-            </section>
 
             <!-- Price Range -->
             <section class="filter-section">
                 <h3>Price Range</h3>
-                <input type="text" class="price-range" bind:value={priceRange}>
-            </section>
-
-            <!-- Condition -->
-            <section class="filter-section">
-                <h3>By Condition</h3>
-                {#each conditions as condition}
-                    <label class="condition-checkbox">
-                        <input 
-                            type="checkbox" 
-                            value={condition}
-                            bind:group={selectedConditions}
-                        >
-                        {condition}
-                    </label>
-                {/each}
+                <div class="price-range-container">
+                    <input 
+                        type="range" 
+                        min="0" 
+                        max="5000" 
+                        class="price-slider"
+                        bind:value={priceRange}
+                    >
+                    <div class="price-display">${priceRange}</div>
+                </div>
             </section>
         </aside>
 
@@ -167,12 +135,12 @@
             <!-- Results Header -->
             <div class="results-header">
                 <h2>Results For "Electronics"</h2>
-                <p class="results-count">123 Results on 12 December, 2017</p>
+                <p class="results-count">100 Results on 23 April, 2025</p>
                 
                 <div class="results-controls">
                     <div class="sort-controls">
-                        <span>Short</span>
-                        <select bind:value={sortBy} on:change={handleSort}>
+                        <span>Sort</span>
+                        <select bind:value={sortBy}>
                             <option>Most Recent</option>
                             <option>Price: Low to High</option>
                             <option>Price: High to Low</option>
@@ -226,50 +194,6 @@
         padding: 1rem;
     }
 
-    .search-header {
-        background: #4A1B7F;
-        margin: -1rem -1rem 2rem -1rem;
-        padding: 1rem;
-    }
-
-    .search-bar {
-        display: flex;
-        gap: 1rem;
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-
-    .search-bar input,
-    .search-bar select {
-        padding: 0.75rem;
-        border: none;
-        border-radius: 4px;
-        font-size: 1rem;
-    }
-
-    .search-bar input:first-child {
-        flex: 2;
-    }
-
-    .search-bar select,
-    .search-bar input:last-of-type {
-        flex: 1;
-    }
-
-    .search-button {
-        background: #2E0F4D;
-        color: white;
-        border: none;
-        padding: 0.75rem 1.5rem;
-        border-radius: 4px;
-        cursor: pointer;
-        font-weight: 500;
-    }
-
-    .search-button:hover {
-        background: #1A082E;
-    }
-
     .results-content {
         display: flex;
         gap: 2rem;
@@ -311,19 +235,49 @@
         color: #999;
     }
 
-    .filter-select,
-    .price-range {
+    .price-range-container {
         width: 100%;
-        padding: 0.5rem;
-        border: 1px solid #ddd;
-        border-radius: 4px;
+        padding: 1rem 0;
     }
 
-    .condition-checkbox {
-        display: block;
-        margin: 0.5rem 0;
-        color: #666;
+    .price-slider {
+        width: 100%;
+        height: 6px;
+        background: #ddd;
+        border-radius: 3px;
+        outline: none;
     }
+
+    .price-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        background: #4A1B7F;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .price-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        background: #4A1B7F;
+        border-radius: 50%;
+        cursor: pointer;
+        border: none;
+    }
+
+    .price-slider::-webkit-slider-thumb:hover {
+        background: #DAA520;
+    }
+
+    .price-display {
+        text-align: center;
+        margin-top: 0.5rem;
+        color: #4A1B7F;
+        font-weight: 500;
+    }
+
 
     .results-area {
         flex: 1;
@@ -356,6 +310,10 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
+    }
+
+    .sort-controls * {
+        color: black;
     }
 
     .view-button {
@@ -426,9 +384,6 @@
             width: 100%;
         }
 
-        .search-bar {
-            flex-direction: column;
-        }
 
         .results-grid {
             grid-template-columns: 1fr;

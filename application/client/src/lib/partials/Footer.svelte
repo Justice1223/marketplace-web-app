@@ -6,7 +6,7 @@
     <div class="footer-content">
         <div class="footer-logo-section">
             <img src={logo} alt="Gator Exchange Logo" />
-            <p>A dedicated group of students from San Francisco State University, working together to create a better buy and sellexperience for the community.</p>
+            <p>A dedicated group of students from San Francisco State University, working together to create a better buy and sell experience for the community.</p>
         </div>
         
         <div class="footer-links">

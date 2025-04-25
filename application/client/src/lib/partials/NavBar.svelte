@@ -13,14 +13,14 @@
       </div>
       <div class="nav-search-area">
         <input type="text" class="nav-input" size="60" placeholder="Enter text to search..." />
-        <button>
+        <button on:click={() => window.location.href = '/search'}>
             <MaterialSymbol name="search" />
         </button>
       </div>
     </li>
     <li>
       <a href="/login" class="button-navbar button-transparent">Login</a>
-      <a href="/create-listing" class="button-navbar button-golden">
+      <a href="/listing/create" class="button-navbar button-golden">
         <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>
   </ul>

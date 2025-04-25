@@ -1,86 +1,161 @@
 <script>
+  import { goto } from "$app/navigation";
   let email = '';
   let password = '';
 
   function handleLogin() {
     alert(`Logged in with:\nEmail: ${email}\nPassword: ${password}`);
+    goto("/dashboard");
   }
 </script>
 
-<!-- Navigation -->
-<nav class="nav">
-  <a href="/" class="logo">🏠</a>
-</nav>
-
-<!-- Login Container -->
 <main class="login-container">
-  <h1>Login</h1>
+  <div class="login-card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Please enter your details to sign in</p>
 
-  <input type="email" placeholder="Email" bind:value={email} />
-  <input type="password" placeholder="Password" bind:value={password} />
-<!-- Not having reset password page yet -->
-  <div class="extra-links">
-    <a href="/" class="forgot">Forgot Password?</a>
-  </div>
+    <form on:submit|preventDefault={handleLogin}>
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input 
+          id="email"
+          type="email" 
+          placeholder="Enter your email" 
+          bind:value={email}
+          required
+        />
+      </div>
 
-  <button on:click={handleLogin}>Login</button>
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input 
+          id="password"
+          type="password" 
+          placeholder="Enter your password" 
+          bind:value={password}
+          required
+        />
+      </div>
 
-  <div class="signup">
-    Don’t have an account? <a href="Register">Sign up here.</a>
+      <div class="extra-links">
+        <a href="/" class="forgot">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="login-button">Sign In</button>
+    </form>
+
+    <div class="signup">
+      Don't have an account? <a href="register">Sign up here</a>
+    </div>
   </div>
 </main>
 
 <style>
-  .nav {
-    background: #f5f5f5;
-    padding: 1rem;
-    border-bottom: 1px solid #ddd;
-  }
-
-  .logo {
-    font-weight: bold;
+  :global(body) {
+    margin: 0;
+    min-height: 100vh;
   }
 
   .login-container {
-    max-width: 400px;
-    margin: 5rem auto;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 2rem;
-    text-align: center;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-    border-radius: 8px;
+  }
+
+  .login-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 420px;
+  }
+
+  h1 {
+    margin: 0 0 0.5rem 0;
+    color: #2d3748;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    color: #718096;
+    margin: 0 0 2rem 0;
+    font-size: 1rem;
+  }
+
+  .input-group {
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   input {
-    display: block;
     width: 100%;
-    padding: 0.75rem;
-    margin: 0.75rem 0;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
     font-size: 1rem;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
   }
 
-  button {
-    padding: 0.75rem 1.5rem;
+  input:focus {
+    outline: none;
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+  }
+
+  input::placeholder {
+    color: #a0aec0;
+  }
+
+  .extra-links {
+    text-align: right;
+    margin-bottom: 1.5rem;
+  }
+
+  .login-button {
+    width: 100%;
+    padding: 1rem;
+    background: goldenrod;
+    color: white;
+    border: none;
+    border-radius: 8px;
     font-size: 1rem;
-    background-color: white;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    font-weight: 600;
     cursor: pointer;
-    margin-top: 1rem;
+    transition: background-color 0.2s ease;
   }
 
-  .extra-links, .signup {
-    margin-top: 0.75rem;
-    font-size: 0.85rem;
+  .login-button:hover {
+    background: gold;
   }
 
   .extra-links a, .signup a {
-    color: #007BFF;
+    color: #4299e1;
     text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
   }
 
   .extra-links a:hover, .signup a:hover {
-    text-decoration: underline;
+    color: #3182ce;
+  }
+
+  .signup {
+    margin-top: 2rem;
+    text-align: center;
+    color: #718096;
+    font-size: 0.875rem;
   }
 </style>

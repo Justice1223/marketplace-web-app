@@ -1,5 +1,10 @@
 import { writable } from 'svelte/store';
 
+interface Listing {
+    id: string;
+    // Add other listing properties as needed
+}
+
 // User profile store
 export const userProfile = writable({
     name: '',
@@ -8,7 +13,7 @@ export const userProfile = writable({
 });
 
 // Listings store
-export const listings = writable([]);
+export const listings = writable<Listing[]>([]);
 
 // Dashboard stats store
 export const dashboardStats = writable({
@@ -51,7 +56,7 @@ export const fetchDashboardStats = async () => {
     }
 };
 
-export const deleteListing = async (listingId) => {
+export const deleteListing = async (listingId: string) => {
     try {
         // TODO: Replace with actual API call
         await fetch(`/api/listings/${listingId}`, {

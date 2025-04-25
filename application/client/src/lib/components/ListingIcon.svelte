@@ -5,11 +5,11 @@
   let { name } = $props();
 
   function navigateToProduct() {
-    goto(`/ProductPage?name=${encodeURIComponent(name)}`);
+    goto(`/listing`);
   }
 </script>
 
-<div class="listing-icon-container" on:click={navigateToProduct} role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && navigateToProduct()}>
+<div class="listing-icon-container" onclick={navigateToProduct} role="button" tabindex="0" onkeydown={(e) => e.key === 'Enter' && navigateToProduct()}>
   <img src={placeholder} alt="Placeholder" />
   <h5>{name}</h5>
   <ul class="attributes-info-top">

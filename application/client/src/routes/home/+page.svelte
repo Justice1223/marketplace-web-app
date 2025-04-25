@@ -4,6 +4,9 @@
 
   let search = $state("");
   let searchCategory = $state("");
+  /**
+   * @type {any[]}
+   */
   let results = $state([]);
   let resultsCount = $state(0);
 

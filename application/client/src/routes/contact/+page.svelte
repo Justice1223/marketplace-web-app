@@ -1,5 +1,6 @@
-# Contact Page
 <script>
+  import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+
     let showLocationPicker = false;
     let selectedLocation = '';
     let message = '';
@@ -23,6 +24,9 @@
         showLocationPicker = !showLocationPicker;
     }
 
+    /**
+   * @param {{ id?: string; name: any; details?: string; }} location
+   */
     function selectLocation(location) {
         selectedLocation = location.name;
         showLocationPicker = false;
@@ -46,33 +50,31 @@
 
 <div class="contact-container">
     <div class="contact-form">
-        <h1>Contact</h1>
+        <h2>Contact</h2>
         
         <div class="form-group">
-            <label>Seller:</label>
-            <span>{seller.name}</span>
+            <label for="seller">Seller:</label>
+            <span id="seller">{seller.name}</span>
         </div>
 
         <div class="form-group">
-            <label>Product:</label>
-            <span>{product.name}</span>
+            <label for="product">Product:</label>
+            <span id="product">{product.name}</span>
         </div>
 
         <div class="form-group">
-            <label>Meeting Location:</label>
+            <label for="location">Meeting Location:</label>
             <div class="location-field">
                 <input 
                     type="text" 
                     placeholder="Select a location" 
                     readonly 
+                    id="location"
                     value={selectedLocation}
-                    on:click={toggleLocationPicker}
+                    onclick={toggleLocationPicker}
                 />
-                <button class="location-button" on:click={toggleLocationPicker}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-                        <circle cx="12" cy="9" r="2.5"/>
-                    </svg>
+                <button class="location-button" onclick={toggleLocationPicker}>
+                    <MaterialSymbol name="location_on" />
                 </button>
             </div>
             
@@ -82,7 +84,7 @@
                         {#each locations as location}
                             <button 
                                 class="location-option" 
-                                on:click={() => selectLocation(location)}
+                                onclick={() => selectLocation(location)}
                             >
                                 <strong>{location.name}</strong>
                                 <span>{location.details}</span>
@@ -93,12 +95,12 @@
                         <!-- Replace with actual map component -->
                         <div class="mock-map">
                             {#each locations as location}
-                                <div 
+                                <button 
                                     class="map-marker"
-                                    on:click={() => selectLocation(location)}
+                                    onclick={() => selectLocation(location)}
                                 >
                                     {location.id}
-                                </div>
+                                </button>
                             {/each}
                         </div>
                     </div>
@@ -107,17 +109,18 @@
         </div>
 
         <div class="form-group">
-            <label>Message:</label>
+            <label for="message">Message:</label>
             <textarea 
                 bind:value={message}
                 placeholder="Type your message here..."
                 rows="4"
+                id="message"
             ></textarea>
         </div>
 
         <div class="button-group">
-            <button class="cancel-button" on:click={handleCancel}>Cancel</button>
-            <button class="submit-button" on:click={handleSubmit}>Submit</button>
+            <button class="cancel-button" onclick={handleCancel}>Cancel</button>
+            <button class="submit-button" onclick={handleSubmit}>Submit</button>
         </div>
     </div>
 </div>
@@ -136,11 +139,11 @@
         box-shadow: 0 2px 4px rgba(76, 110, 245, 0.1);
     }
 
-    h1 {
-        color: #4C6EF5;
+    h2 {
+        color: var(--primary-color);
         margin: 0 0 2rem 0;
         padding-bottom: 1rem;
-        border-bottom: 2px solid #4C6EF5;
+        border-bottom: 2px solid var(--primary-color);
     }
 
     .form-group {
@@ -163,8 +166,8 @@
     }
 
     textarea {
-        resize: vertical;
         min-height: 100px;
+        resize: none;
     }
 
     .location-field {
@@ -186,10 +189,6 @@
         padding: 0.5rem;
     }
 
-    .location-button svg {
-        width: 24px;
-        height: 24px;
-    }
 
     .location-picker {
         margin-top: 1rem;
