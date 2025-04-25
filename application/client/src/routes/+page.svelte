@@ -15,7 +15,7 @@
       <div class="header-text-container">
         <h1><span class="goldenrod">Gator</span> Exchange</h1>
         <h4><i>SFSU buy and sell made easy</i></h4>
-        <button class="create-listing-btn" on:click={navigateToListing}>
+        <button class="create-listing-btn" on:click={() => window.location.href = '/listing/create'}>
           Create New Listing ➕
         </button>
       </div>
