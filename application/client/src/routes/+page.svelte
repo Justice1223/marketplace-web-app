@@ -15,6 +15,9 @@
       <div class="header-text-container">
         <h1><span class="goldenrod">Gator</span> Exchange</h1>
         <h4><i>SFSU buy and sell made easy</i></h4>
+        <button class="create-listing-btn" on:click={navigateToListing}>
+          Create New Listing ➕
+        </button>
       </div>
       <PopularCategories />
     </div>
@@ -50,6 +53,22 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+  }
+
+  .create-listing-btn {
+    margin-top: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .create-listing-btn:hover {
+    background-color: #0056b3;
   }
 
   :global {
