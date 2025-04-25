@@ -19,9 +19,9 @@
       </div>
     </li>
     <li>
-      <button class="button-navbar button-transparent">Login</button>
-      <button class="button-navbar button-golden">
-        <MaterialSymbol name="add_circle" />Create Listing</button>
+      <a href="/login" class="button-navbar button-transparent">Login</a>
+      <a href="/create-listing" class="button-navbar button-golden">
+        <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>
   </ul>
 </nav>
@@ -75,6 +75,11 @@
   .home-icon img {
     height: 100%;
     max-height: 5em;
+  }
+
+  a {
+    text-decoration: none;
+    color: white;
   }
 
   ul {

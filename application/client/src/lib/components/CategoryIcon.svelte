@@ -20,6 +20,11 @@
         box-shadow: -1px 3px 6px rgba(0, 0, 0, 0.12);
     }
 
+    .category-icon-container:hover {
+        transform: scale(1.05);
+        transition: transform 0.3s ease;
+    }
+
     h3 {
         color: darkgray;
         margin-top: 0.8em;

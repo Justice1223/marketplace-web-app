@@ -29,6 +29,11 @@
     box-shadow: -1px 3px 6px rgba(0, 0, 0, 0.12);
   }
 
+  .listing-icon-container:hover {
+    transform: scale(1.05);
+    transition: transform 0.3s ease;
+  }
+
   .listing-icon-container > img {
     width: 18em;
     border-radius: 2em;
