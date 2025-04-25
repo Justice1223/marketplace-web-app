@@ -28,16 +28,23 @@
     <!-- Header -->
     <div class="header">
         <h1>About Us</h1>
+        <div class="header-underline"></div>
     </div>
 
     <!-- Introduction Section -->
     <div class="intro-section">
         <div class="intro-content">
             <div class="intro-text">
-                <h2>Introduction</h2>
+                <div class="section-header">
+                    <h2>Introduction</h2>
+                    <div class="section-underline"></div>
+                </div>
                 <p>Welcome to our team's project for CSC648/848 at San Francisco State University. We are a dedicated group of students working together to create innovative software solutions. Our diverse team brings together different skills and perspectives to deliver high-quality results.</p>
                 
-                <h2>How we can help</h2>
+                <div class="section-header">
+                    <h2>How we can help</h2>
+                    <div class="section-underline"></div>
+                </div>
                 <p>Our team is committed to developing a user-friendly and efficient marketplace platform that serves the SFSU community. We focus on creating intuitive interfaces, implementing robust security measures, and ensuring reliable performance. Our goal is to provide a seamless experience for users to buy, sell, and exchange items within the university community.</p>
             </div>
             <div class="intro-image">
@@ -48,12 +55,16 @@
 
     <!-- Team Section -->
     <div class="team-section">
-        <h2>Our Team</h2>
+        <div class="section-header">
+            <h2>Our Team</h2>
+            <div class="section-underline"></div>
+        </div>
         <div class="team-grid">
             {#each teamMembers as member}
                 <div class="team-member">
                     <div class="member-image">
                         <img src={member.image} alt={member.name} />
+                        <div class="member-overlay"></div>
                     </div>
                     <div class="member-info">
                         <h3>{member.name}</h3>
@@ -70,23 +81,55 @@
         max-width: 1200px;
         margin: 0 auto;
         padding: 2rem;
+        color: #333;
     }
 
     .header {
-        background: #4C6EF5;
-        color: white;
-        padding: 2rem;
         text-align: center;
-        margin: -2rem -2rem 2rem -2rem;
+        margin-bottom: 4rem;
+        position: relative;
     }
 
     .header h1 {
-        margin: 0;
+        color: #4C6EF5;
         font-size: 2.5rem;
+        margin: 0;
+        padding-bottom: 0.5rem;
+    }
+
+    .header-underline {
+        width: 100px;
+        height: 4px;
+        background: #4C6EF5;
+        margin: 1rem auto;
+        border-radius: 2px;
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .section-header h2 {
+        color: #4C6EF5;
+        margin: 0;
+        padding-bottom: 0.5rem;
+    }
+
+    .section-underline {
+        width: 60px;
+        height: 3px;
+        background: #4C6EF5;
+        margin-top: 0.5rem;
+        border-radius: 2px;
     }
 
     .intro-section {
         margin-bottom: 4rem;
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 4px rgba(76, 110, 245, 0.1);
     }
 
     .intro-content {
@@ -99,14 +142,9 @@
         flex: 1;
     }
 
-    .intro-text h2 {
-        color: #333;
-        margin-bottom: 1rem;
-    }
-
     .intro-text p {
-        color: #666;
-        line-height: 1.6;
+        color: #555;
+        line-height: 1.8;
         margin-bottom: 2rem;
     }
 
@@ -117,31 +155,43 @@
     .intro-image img {
         width: 100%;
         border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 4px 6px rgba(76, 110, 245, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .intro-image img:hover {
+        transform: scale(1.02);
     }
 
     .team-section {
-        margin-top: 4rem;
-    }
-
-    .team-section h2 {
+        padding: 3rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(76, 110, 245, 0.1);
         text-align: center;
-        margin-bottom: 3rem;
-        color: #333;
     }
 
     .team-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 2rem;
+        margin-top: 3rem;
     }
 
     .team-member {
         text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+    .team-member:hover {
+        transform: translateY(-5px);
     }
 
     .member-image {
+        position: relative;
         margin-bottom: 1rem;
+        border-radius: 8px;
+        overflow: hidden;
     }
 
     .member-image img {
@@ -149,12 +199,31 @@
         aspect-ratio: 1;
         object-fit: cover;
         border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .member-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to top, rgba(76, 110, 245, 0.1), transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .team-member:hover .member-overlay {
+        opacity: 1;
+    }
+
+    .team-member:hover img {
+        transform: scale(1.05);
     }
 
     .member-info h3 {
+        color: #4C6EF5;
         margin: 0;
-        color: #333;
         font-size: 1.2rem;
     }
 
@@ -179,11 +248,24 @@
             order: -1;
             margin-bottom: 2rem;
         }
+
+        .header h1 {
+            font-size: 2rem;
+        }
     }
 
     @media (max-width: 480px) {
         .team-grid {
             grid-template-columns: 1fr;
+        }
+
+        .about-container {
+            padding: 1rem;
+        }
+
+        .intro-section,
+        .team-section {
+            padding: 1.5rem 1rem;
         }
     }
 </style>

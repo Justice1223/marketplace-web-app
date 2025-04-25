@@ -4,7 +4,7 @@ import { writable } from 'svelte/store';
 export const userProfile = writable({
     name: '',
     joinedDate: '',
-    avatar: '/images/placeholder.jpg'
+    avatar: '/images/profile_Ryan.jpg'
 });
 
 // Listings store
