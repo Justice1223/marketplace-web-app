@@ -18,11 +18,20 @@
         justify-content: center;
         align-items: center;
         padding-top: 5em;
+        width: 100%;
     }
 
     .categories {
         width: 80%;
-        background-color: pink;
-        min-height: 10em;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2em;
+        margin-top: 2em;
+        margin-bottom: 2em;
+    }
+
+    h2 {
+        margin-bottom: 1em;
     }
 </style>

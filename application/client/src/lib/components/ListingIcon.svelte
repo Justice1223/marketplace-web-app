@@ -54,12 +54,13 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    gap: 0.3em;
   }
 
   span {
     color: darkgray;
-    vertical-align: center;
     font-size: 10pt;
+    line-height: 1;
   }
 
   .attributes-info-top {
@@ -70,5 +71,10 @@
     flex-direction: row;
     list-style: none;
     gap: 0.8em;
+  }
+
+  .attributes-info-top :global(.material-symbols-outlined) {
+    font-size: 16px;
+    line-height: 1;
   }
 </style>
