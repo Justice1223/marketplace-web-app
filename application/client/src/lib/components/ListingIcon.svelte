@@ -1,0 +1,90 @@
+<script>
+  import placeholder from "$lib/images/placeholder.jpg";
+  import MaterialSymbol from "./MaterialSymbol.svelte";
+  import { goto } from "$app/navigation";
+  let { name } = $props();
+
+  function navigateToProduct() {
+    goto(`/ProductPage?name=${encodeURIComponent(name)}`);
+  }
+</script>
+
+<div class="listing-icon-container" on:click={navigateToProduct} role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && navigateToProduct()}>
+  <img src={placeholder} alt="Placeholder" />
+  <h5>{name}</h5>
+  <ul class="attributes-info-top">
+    <li><MaterialSymbol --color="darkgray" name="memory" /><span>Electronics</span></li>
+    <li><span>Price: $ 5.00</span></li>
+    <li><MaterialSymbol --color="darkgrey" name="star" /><span>Open to Barter</span></li>
+  </ul>
+  <p>
+    Lorem ipsum dolor sit amet, consectetur adipisicing elit. Explicabo,
+    aliquam!
+  </p>
+</div>
+
+<style>
+  .listing-icon-container {
+    width: 20em;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.6em 0;
+    box-shadow: -1px 3px 6px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .listing-icon-container:hover {
+    transform: translateY(-5px);
+  }
+
+  .listing-icon-container:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+  }
+
+  .listing-icon-container > img {
+    width: 18em;
+    border-radius: 2em;
+  }
+
+  p {
+    margin: 1em 0;
+    color: darkgray;
+    width: 90%;
+    padding-left: 1em;
+  }
+
+  h5 {
+    color: black;
+    font-size: 14pt;
+    font-weight: 400;
+    width: 100%;
+    padding-left: 1em;
+    margin-top: 0.8em;
+  }
+
+  li {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  span {
+    color: darkgray;
+    vertical-align: center;
+    font-size: 10pt;
+  }
+
+  .attributes-info-top {
+    width: 100%;
+    padding-left: 1em;
+    margin: 0.4em 0;
+    display: flex;
+    flex-direction: row;
+    list-style: none;
+    gap: 0.8em;
+  }
+</style>
