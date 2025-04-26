@@ -1,17 +1,26 @@
+"""
+File Name: routes.py
+Creator: Zari Haidarian 
+Description: API routes to connect to the database.
+"""
+# Import necessary modules from Flask and other libraries
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import mysql.connector
 from mysql.connector import Error
 
-
+# Initialize Flask app
 app = Flask(__name__)
+
+# Enable CORS for frontend origins
 CORS(app, origins=[
-    "http://localhost:5173", # dev server
-    "http://localhost:3000", # production server (node server.js)
-    "http://localhost:4173", # production preview (npm run preview)
-    "https://ralgazi.com"
+    "http://localhost:5173", # Dev server
+    "http://localhost:3000", # Production server (node server.js)
+    "http://localhost:4173", # Production preview (npm run preview)
+    "https://ralgazi.com"    # Live site url
 ])
 
+# An API route that returns a list of categories
 @app.route("/api/categories", methods=["GET"])
 def get_categories():
     return jsonify(["BOOKS", "ELECTRONICS", "FURNITURE"])
@@ -19,60 +28,70 @@ def get_categories():
 # MySQL database connection configuration
 def get_db_connection():
     return mysql.connector.connect(
-        # uodate these later
         host='spxcsci.com',         
         database='648_database', 
         user='project',         
         password='P00l#!NFO0!All'  
     )
 
-# search api route
+# Search API route
+# API route for searching items based on query and/or category
 @app.route('/api/search', methods=['GET'])
 def search_items():
-    # get category and query from query params
+    # Get query params from the request
     query = request.args.get('q')  
     category = request.args.get('c')
 
     connection = None
     cursor = None
     try:
+    	# Connect to database
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         base_query = "SELECT * FROM FullMarketPlaceView"  
         params = []
         selector = "WHERE"
+        # Add category to base query only if category filter exists
         if category:
             base_query += f" {selector} category_name LIKE %s"
             params.append(f'%{category}%')
             selector = "AND"
+            
+        # Add text query to base query only if text query exists
         if query:
             base_query += f" {selector} (prod_name LIKE %s OR details_text LIKE %s)"
             params.append(f'%{query}%')
             params.append(f'%{query}%')
+            
+        # Execute final query with parameters
         cursor.execute(base_query, tuple(params))
         
+        # Fetch and package the final results
         listings = cursor.fetchall()
         results = {
             "results": listings,
             "count": len(listings)
         }
 
-        # filtered items becomes JSON object 
+        # Return filtered items as a JSON object 
         return jsonify(results)
     except Error as e:
+    	# Handle errors if needed 
         return jsonify({"error": str(e)}), 500
     finally:
+    	# Close connection and cursor properly 
         if connection != None and cursor != None:
             if connection.is_connected():
                 cursor.close()
                 connection.close()
 
-# fetch all items from database
+# Function to fetch all items from 'items' table in database 
 def fetch_all():
     connection = None
     cursor = None
     
     try:
+    	# Connect to database
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
         query = "SELECT * FROM items"
@@ -80,12 +99,15 @@ def fetch_all():
         items = cursor.fetchall()
         return items
     except Error as e:
+    	# Handle errors if needed 
         return [{"error": str(e)}]
     finally:
+    	# Close connection and cursor properly 
         if connection != None and cursor != None:
             if connection.is_connected():
                 cursor.close()
                 connection.close()
 
+# Start the Flask development server
 if __name__ == '__main__':
     app.run(debug=True)

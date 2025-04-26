@@ -1,3 +1,8 @@
+//File Name: svelte.config.js
+//Creator: 
+//Description: 
+
+
 import adapter from '@sveltejs/adapter-node'
 
 /** @type {import('@sveltejs/kit').Config} */
