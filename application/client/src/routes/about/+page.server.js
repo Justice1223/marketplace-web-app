@@ -1,14 +1,18 @@
+// File Name: +page.server.js
+// Creator: 
+// Description: Prepares a list of team members to be passed to the page component
+
+// Import base path
 import { base } from "$app/paths";
+// Import team member data
 import { memberDetails } from "$lib/members";
 
-
+// Server side load function that runs before the page is rendered
 export const load = async () => {
     const pageData = memberDetails.entries();
 
-    // I don't know why javascript's iterator helpers don't work for this map
-    // but oh well, guess I'll do it myself...
     const teamMembers = [];
-
+    // Iterate through each entry and format properly
     for (const entry of pageData) {
         teamMembers.push({
             name: entry[0],
@@ -16,6 +20,7 @@ export const load = async () => {
         });
     }
 
+    // Return the data to the Svelte page
     return {
         team: teamMembers,
     }
