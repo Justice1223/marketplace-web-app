@@ -19,7 +19,7 @@
         </a>
       </div>
       <div class="nav-search-area">
-        <PersistentInput storageKey="search-input" length={60} verticalPadding=0.8em horizontalPadding=0.4em />
+        <PersistentInput storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
         
         <button class="button-golden search-button" on:click={() => window.location.href = '/search'}>
             <MaterialSymbol name="search" />

@@ -1,8 +1,4 @@
 <script>
-  import backgroundImg from "$lib/images/home-bg.png";
-  import QuickSearch from "$lib/partials/QuickSearch.svelte";
-  import PopularCategories from "$lib/partials/PopularCategories.svelte";
-  import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
 
@@ -110,12 +106,6 @@ queueMicrotask
 
     <!-- Product Tabs -->
     <div class="product-tabs">
-      <div class="tabs-header">
-        <button class="tab-btn active">Product Details</button>
-        <button class="tab-btn">Specifications</button>
-        <button class="tab-btn">Reviews</button>
-      </div>
-
       <div class="tab-content">
         <div class="product-description">
           <h3>Product Description</h3>
@@ -153,12 +143,14 @@ queueMicrotask
   }
 
   .product-header {
-    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
     text-align: center;
+    border-bottom: 1px solid #ddd;
   }
 
   .product-title {
-    font-size: 3.5rem;
+    font-size: 2.5rem;
     font-weight: 600;
     color: #333;
     margin-bottom: 1rem;

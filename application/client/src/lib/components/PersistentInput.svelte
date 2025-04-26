@@ -25,6 +25,12 @@
 
     return () => unsubscribe();
   });
+
+  // function to clear the input including the store
+  export function clearInput() {
+    inputValue.set('');
+    sessionStorage.removeItem(storageKey);
+  }
 </script>
 
 <div style="--horizontal-padding: {horizontalPadding}; --vertical-padding: {verticalPadding}">

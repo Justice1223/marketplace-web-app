@@ -1,5 +1,5 @@
 <script>
-  import backgroundImg from "$lib/images/home-bg.png";
+  import backgroundImg from "$lib/images/home-bg.jpg";
   import QuickSearch from "$lib/partials/QuickSearch.svelte";
   import PopularCategories from "$lib/partials/PopularCategories.svelte";
   import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
