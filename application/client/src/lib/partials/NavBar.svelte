@@ -1,6 +1,13 @@
 <script>
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
     import logo from "$lib/images/logo.png"
+    import PersistentInput from "$lib/components/PersistentInput.svelte";
+    import Dropdown from "$lib/components/Dropdown.svelte"; 
+
+    /**
+   * @type {HTMLAnchorElement}
+   */
+    let loginButton;
 </script>
 
 <nav>
@@ -12,16 +19,26 @@
         </a>
       </div>
       <div class="nav-search-area">
-        <input type="text" class="nav-input" size="60" placeholder="Enter text to search..." />
-        <button on:click={() => window.location.href = '/search'}>
+        <PersistentInput storageKey="search-input" length={60} verticalPadding=0.8em horizontalPadding=0.4em />
+        
+        <button class="button-golden search-button" on:click={() => window.location.href = '/search'}>
             <MaterialSymbol name="search" />
         </button>
       </div>
     </li>
     <li>
-      <a href="/login" class="button-navbar button-transparent">Login</a>
-      <a href="/listing/create" class="button-navbar button-golden">
-        <MaterialSymbol name="add_circle" />Create Listing</a>
+      <a bind:this={loginButton} href="/login" class="button-navbar button-transparent">Login</a>
+      <Dropdown triggerElement={loginButton} position="top" align="start">
+        <div class="dropdown-content">
+          <div class="dropdown-item">
+            <h5>Registered Users</h5>
+            <p>Have an account? sign in now</p>
+            <a href="/login">Login</a>
+          </div>
+        </div>
+      </Dropdown>
+        <a href="/listing/create" class="button-navbar button-golden">
+          <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>
   </ul>
 </nav>
@@ -35,11 +52,6 @@
     height: 100%;
   }
 
-  .nav-input {
-    padding: 0.2em 0.6em;
-    border: none;
-    font-size: 1.2em;
-  }
 
   .button-navbar {
     padding: 0 1.5em;
@@ -105,12 +117,24 @@
     display: flex;
     flex-direction: row;
     gap: 0.3em;
+    flex: 1;
+    max-width: 600px;
   }
 
-  .nav-search-area > button {
-    border: none;
-    padding: 0.2em 0.4em;
+  .search-button {
+    padding: 0.8em 1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
   }
+
+  .search-button:hover {
+    background-color: goldenrod;
+  }
+
 
   nav {
     background-color: #231161;
