@@ -288,4 +288,86 @@
   .action-btn:hover {
     background: #f8f9fa;
   }
+
+  /* Mobile Responsive Styles */
+  @media screen and (max-width: 1024px) {
+    .dashboard-container {
+      flex-direction: column;
+      padding: 1rem;
+      gap: 1rem;
+    }
+
+    .profile-section {
+      flex: none;
+      width: 100%;
+    }
+
+    .profile-card {
+      padding: 1.5rem;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+    }
+
+    .listings-section {
+      padding: 1rem;
+    }
+
+    .table-header {
+      display: none;
+    }
+
+    .table-row {
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      gap: 1rem;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .table-row .col {
+      width: 100%;
+    }
+
+    .product-thumbnail {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .actions {
+      justify-content: flex-end;
+    }
+
+    .nav-item {
+      padding: 0.75rem 1rem;
+    }
+
+    .nav-item .icon {
+      font-size: 1.2rem;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+    }
+
+    .product-thumbnail {
+      height: 150px;
+    }
+
+    .details {
+      font-size: 0.8rem;
+    }
+
+    .action-btn {
+      font-size: 1rem;
+    }
+  }
 </style>

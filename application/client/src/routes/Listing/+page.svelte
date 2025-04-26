@@ -2,6 +2,8 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
 
+  import placeholder from "$lib/images/placeholder.jpg";
+
   // Get product name from URL parameter
   $: productName = $page.url.searchParams.get('name') || "Macbook Computer";
   $: console.log("Product Name from URL:", productName); // Debug log
@@ -89,8 +91,17 @@ queueMicrotask
 
         <div class="seller-info">
           <h3>Seller Information</h3>
+          <div class="seller-profile">
+            <a href="/dashboard" tabindex="0">
+              <img src={placeholder} alt="Seller Profile" class="seller-avatar" />
+            </a>
+            <div class="seller-meta">
+              <a href="/dashboard" class="seller-name" tabindex="0">{product.seller}</a>
+              <span class="seller-listings">Total Listings: 12</span>
+            </div>
+          </div>
           <p>Member Since Jun 27, 2023</p>
-          <a href="/seller-ads">See all listings</a>
+          <a href="/search">See all listings</a>
         </div>
 
         <div class="safety-tips">
@@ -345,5 +356,44 @@ queueMicrotask
   .specifications td:first-child {
     font-weight: bold;
     width: 40%;
+  }
+
+  .seller-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .seller-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid #eee;
+    transition: border 0.2s;
+  }
+  .seller-avatar:focus, .seller-avatar:hover {
+    border: 2px solid #007bff;
+  }
+  .seller-meta {
+    display: flex;
+    flex-direction: column;
+  }
+  .seller-name {
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+    outline: none;
+  }
+  .seller-name:focus, .seller-name:hover {
+    color: #007bff;
+    text-decoration: underline;
+  }
+  .seller-listings {
+    color: #888;
+    font-size: 0.95rem;
   }
 </style>
