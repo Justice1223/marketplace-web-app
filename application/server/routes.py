@@ -20,10 +20,35 @@ CORS(app, origins=[
     "https://ralgazi.com"    # Live site url
 ])
 
-# An API route that returns a list of categories
+# API route that returns a list of categories
 @app.route("/api/categories", methods=["GET"])
 def get_categories():
-    return jsonify(["BOOKS", "ELECTRONICS", "FURNITURE"])
+    # return jsonify(["Test", "test 2", "test 3"])
+    # return jsonify(["BOOKS", "ELECTRONICS", "FURNITURE"])
+    connection = None
+    cursor = None
+    try:
+        # Connect to the database
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        # Execute the query to get distinct categories
+        query = "SELECT DISTINCT category_name FROM FullMarketPlaceView"
+        cursor.execute(query)
+        categories = cursor.fetchall()
+
+        # Return a list of all the category names as a JSON object
+        category_list = [category['category_name'] for category in categories]
+        return jsonify(category_list)
+    except Error as e:
+        # Handle errors if needed
+        return jsonify({"error": str(e)}), 500
+    finally:
+        # Close the connection and cursor properly
+        if connection and cursor:
+            if connection.is_connected():
+                cursor.close()
+                connection.close()
 
 # MySQL database connection configuration
 def get_db_connection():
@@ -62,7 +87,7 @@ def search_items():
             base_query += f" {selector} (prod_name LIKE %s OR details_text LIKE %s)"
             params.append(f'%{query}%')
             params.append(f'%{query}%')
-            
+
         # Execute final query with parameters
         cursor.execute(base_query, tuple(params))
         
