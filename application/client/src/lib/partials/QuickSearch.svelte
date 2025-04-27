@@ -71,4 +71,55 @@
   * {
     color: black;
   }
+
+  @media (max-width: 768px) {
+    .centered-container {
+      padding: 0 1em;
+    }
+
+    .search-container {
+      padding: 0 1em;
+    }
+
+    form {
+      flex-direction: column;
+      gap: 0.5em;
+    }
+
+    input[type="text"],
+    select,
+    input[type="submit"] {
+      width: 100%;
+      padding: 0.6em;
+    }
+
+    select {
+      padding-right: 0.6em;
+    }
+
+    input[type="submit"] {
+      font-size: 14pt;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .centered-container {
+      transform: translateY(-3em);
+    }
+
+    .search-container {
+      min-height: 8em;
+    }
+
+    input[type="text"],
+    select,
+    input[type="submit"] {
+      font-size: 10pt;
+      padding: 0.5em;
+    }
+
+    input[type="submit"] {
+      font-size: 12pt;
+    }
+  }
 </style>

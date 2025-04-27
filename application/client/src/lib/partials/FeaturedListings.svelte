@@ -45,4 +45,52 @@
     hr {
         width: 40%;
     }
+
+    @media (max-width: 768px) {
+        .featured-container {
+            margin: 0 2em;
+        }
+
+        .featured-items-container {
+            flex-wrap: wrap;
+            gap: 2em;
+            margin-top: 2em;
+        }
+
+        h2 {
+            font-size: 1.5em;
+        }
+
+        h4 {
+            font-size: 0.9em;
+        }
+
+        hr {
+            width: 60%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .featured-container {
+            margin: 0 1em;
+        }
+
+        .featured-items-container {
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5em;
+        }
+
+        h2 {
+            font-size: 1.3em;
+        }
+
+        h4 {
+            font-size: 0.8em;
+        }
+
+        hr {
+            width: 80%;
+        }
+    }
 </style>

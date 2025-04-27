@@ -1,28 +1,28 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+
+  let {position = 'bottom', align = 'start', children, anchorElement} = $props();
   
-  export let triggerElement: HTMLElement; // The element to anchor the dropdown to
-  export let position: 'top' | 'bottom' | 'left' | 'right' = 'bottom';
-  export let align: 'start' | 'center' | 'end' = 'start';
-  
-  let dropdownVisible = false;
-  let dropdownElement: HTMLDivElement;
+  let dropdownVisible = $state(false);
   let triggerRect: DOMRect;
+
+  let dropdownElement = $state<HTMLDivElement>();
+
   
   
-  function showDropdown() {
+  export function show() {
     dropdownVisible = true;
     updatePosition();
   }
   
-  function hideDropdown() {
+  export function hide() {
     dropdownVisible = false;
   }
-  
+
+
   function updatePosition() {
-    if (!triggerElement || !dropdownElement) return;
-    
-    triggerRect = triggerElement.getBoundingClientRect();
+    if (!dropdownElement || !anchorElement) return;
+
+    triggerRect = anchorElement.getBoundingClientRect();
     const dropdownRect = dropdownElement.getBoundingClientRect();
     
     let top = 0;
@@ -65,27 +65,27 @@
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', updatePosition);
   }
+
 </script>
 
 <div
   class="dropdown-container"
   role="menu"
   tabindex="0"
-  onmouseenter={showDropdown}
-  onmouseleave={hideDropdown}
+  onmouseenter={show}
+  onmouseleave={hide}
 >
-  <slot name="trigger" />
   
   {#if dropdownVisible}
     <div
       class="dropdown-content"
       role="menu"
-      tabindex="0"
       bind:this={dropdownElement}
-      onmouseenter={showDropdown}
-      onmouseleave={hideDropdown}
+      tabindex="0"
+      onmouseenter={show}
+      onmouseleave={hide}
     >
-      <slot />
+      {@render children()}
     </div>
   {/if}
 </div>

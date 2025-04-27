@@ -4,10 +4,8 @@
     import PersistentInput from "$lib/components/PersistentInput.svelte";
     import Dropdown from "$lib/components/Dropdown.svelte"; 
 
-    /**
-   * @type {HTMLAnchorElement}
-   */
-    let loginButton;
+    let loginButton = $state();
+    let dropdown = $state();
 </script>
 
 <nav>
@@ -21,22 +19,13 @@
       <div class="nav-search-area">
         <PersistentInput storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
         
-        <button class="button-golden search-button" on:click={() => window.location.href = '/search'}>
+        <button class="button-golden search-button" onclick={() => window.location.href = '/search'}>
             <MaterialSymbol name="search" />
         </button>
       </div>
     </li>
     <li>
-      <a bind:this={loginButton} href="/login" class="button-navbar button-transparent">Login</a>
-      <Dropdown triggerElement={loginButton} position="top" align="start">
-        <div class="dropdown-content">
-          <div class="dropdown-item">
-            <h5>Registered Users</h5>
-            <p>Have an account? sign in now</p>
-            <a href="/login">Login</a>
-          </div>
-        </div>
-      </Dropdown>
+      <a bind:this={loginButton} href="/login" class="button-navbar button-transparent" >Login</a>
         <a href="/listing/create" class="button-navbar button-golden">
           <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>
@@ -141,5 +130,52 @@
     border-bottom: 0.3em solid #140a38;
     align-items: center;
     display:flex;
- }
+  }
+
+  @media (max-width: 768px) {
+    .nav-left {
+      min-width: auto;
+      flex-direction: column;
+      gap: 1em;
+      padding: 1em 0;
+    }
+
+    .home-icon {
+      padding: 0;
+      align-items: center;
+    }
+
+    .home-icon img {
+      max-height: 3em;
+    }
+
+    .nav-search-area {
+      max-width: 100%;
+      padding: 0 1em;
+    }
+
+    ul {
+      flex-direction: column;
+      height: auto;
+      padding: 0;
+      align-items: stretch;
+    }
+
+    ul > li {
+      flex-direction: column;
+      align-items: center;
+      gap: 1em;
+      padding: 0 1em;
+    }
+
+    .button-navbar {
+      width: 100%;
+      margin: 0 0;
+      padding: 0;
+    }
+
+    .search-button {
+      width: 100%;
+    }
+  }
 </style>
