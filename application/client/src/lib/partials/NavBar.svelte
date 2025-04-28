@@ -3,9 +3,26 @@
     import logo from "$lib/images/logo.png"
     import PersistentInput from "$lib/components/PersistentInput.svelte";
     import Dropdown from "$lib/components/Dropdown.svelte"; 
+    import { goto } from "$app/navigation";
 
     let loginButton = $state();
     let dropdown = $state();
+
+    let searchQuery = $state("");
+
+    async function handleSearch() {
+      if (searchQuery.length > 0) {
+        await goto(`/search?q=${searchQuery}`, { invalidateAll: true, replaceState: true });
+        if (window.location.pathname === "/search") {
+          location.reload();
+        }
+      } else {
+        await goto("/search", { invalidateAll: true, replaceState: true });
+        if (window.location.pathname === "/search") {
+          location.reload();
+        }
+      }
+    }
 </script>
 
 <nav>
@@ -17,9 +34,9 @@
         </a>
       </div>
       <div class="nav-search-area">
-        <PersistentInput storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
+        <PersistentInput bind:value={searchQuery} storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
         
-        <button class="button-golden search-button" onclick={() => window.location.href = '/search'}>
+        <button class="button-golden search-button" onclick={handleSearch}>
             <MaterialSymbol name="search" />
         </button>
       </div>

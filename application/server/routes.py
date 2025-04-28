@@ -9,6 +9,7 @@ from flask_cors import CORS
 import mysql.connector
 from mysql.connector import Error
 
+
 # Initialize Flask app
 app = Flask(__name__)
 
@@ -20,6 +21,31 @@ CORS(app, origins=[
     "https://ralgazi.com"    # Live site url
 ])
 
+
+@app.route("/api/listing/<int:listing_id>", methods=["GET"])
+def get_listing(listing_id: int):
+    connection = None
+    cursor = None
+    
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        
+        cursor.execute(f"SELECT * FROM FullMarketPlaceView WHERE listing_id = {listing_id} LIMIT 1")
+        
+        listing = cursor.fetchone()
+        if listing == None:
+            return jsonify({"error": "listing not found"}), 404
+        else:
+            return jsonify(listing), 200
+    except Error as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        
+        if connection and cursor:
+            cursor.close()
+            connection.close()
+        
 # API route that returns a list of categories
 @app.route("/api/categories", methods=["GET"])
 def get_categories():
@@ -83,7 +109,19 @@ def fetch_all():
 # Function to filter categories
 def build_category_filter(category):
     if category:
-        return "category_name LIKE %s", [f'%{category}%']
+        if category.lower() == "all":
+            return "", []
+        try:
+            categories_list = [str(int(c)) for c in category.split(",")]
+            categories_str = ', '.join(categories_list)
+            print(categories_str)
+            
+            print("doing category")
+
+            return "(category_id IN (%s))", [categories_str]
+        except Error as e:
+            print(f"invalid category parameter: {category} | {e}")
+            return "", []
     return "", []
 
 # Function to filter queries
@@ -141,14 +179,40 @@ def get_additional_filters(category, args):
             return build_furniture_filters(args)
     return [], []
 
+def build_price_filter(price: str):
+    if not price:
+        return "", None
+    
+    return "(selling_price <= %s)", price
+def build_results_sort(sort_by):
+    if not sort_by:
+        return ""
+    
+    base_part = " ORDER BY "
+    sort_lower = sort_by.lower()
+    if sort_lower == "recent":
+        return base_part + "listing_date ASC"
+    elif sort_lower == "p_lohi":
+        return base_part + "selling_price ASC"
+    elif sort_lower == "p_hilo":
+        return base_part + "selling_price DESC"
+    
+    return ""
+
 
 # Search API route
 # API route for searching items based on query and/or category
 @app.route('/api/search', methods=['GET'])
 def search_items():
     # Get query params from the request
-    query = request.args.get('q')
-    category = request.args.get('c')
+    q_param = request.args.get('q') # Query string (textual %like search)
+    c_param = request.args.get('c') # Categories (comma separated list)
+    p_param = request.args.get('p')  # price ($P or less)
+    sort_param = request.args.get('sort') #sort by (recency, price high-low, price low-high)
+    # TODO Price
+    
+    
+    
 
     connection = None
     cursor = None
@@ -163,28 +227,36 @@ def search_items():
         params = []
 
         # Add category to base query
-        category_clause, category_params = build_category_filter(category)
+        category_clause, category_params = build_category_filter(c_param)
         if category_clause:
             where_clauses.append(category_clause)
             params.extend(category_params)
 
         # Add text query to base query
-        query_clause, query_params = build_general_query_filter(query)
+        query_clause, query_params = build_general_query_filter(q_param)
         if query_clause:
             where_clauses.append(query_clause)
             params.extend(query_params)
-
+            
+        query_clause, query_params = build_price_filter(p_param)
+        if query_params != None:
+            where_clauses.append(query_clause)
+            params.append(query_clause)
         # Filter by pecific categories
-        extra_filters, extra_values = get_additional_filters(category, request.args)
-        where_clauses.extend(extra_filters)
-        params.extend(extra_values)
+        # extra_filters, extra_values = get_additional_filters(c_param, request.args)
+        # where_clauses.extend(extra_filters)
+        # params.extend(extra_values)
+        
+        sort_clause = build_results_sort(sort_param)
 
         # Finalize full query
         if where_clauses:
-            base_query += " WHERE " + " AND ".join(where_clauses)
+            base_query += " WHERE " + " AND ".join(where_clauses) + sort_clause
 
         # Execute final query with parameters
+        print(base_query, params)
         cursor.execute(base_query, tuple(params))
+        print(str(cursor))
 
         # Fetch and package the final results
         listings = cursor.fetchall()

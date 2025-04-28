@@ -1,45 +1,53 @@
 <script>
-  import { onMount } from 'svelte';
-  import { writable } from 'svelte/store';
+  import { onMount } from "svelte";
+  import { writable } from "svelte/store";
 
-  export let storageKey = 'default-input';
-  export let horizontalPadding = '1rem';
-  export let verticalPadding = '0.5rem';
-  export let length = 100;
-  export let placeholder = 'Type something...';
-
+  let {
+    verticalPadding = "0.5rem",
+    length = 100,
+    placeholder = "Type something...",
+    horizontalPadding = "1rem",
+    storageKey = "default-input",
+    value = $bindable(''),
+  } = $props();
   // Create a writable store for the input value
-  const inputValue = writable('');
+
 
   // Load value from sessionStorage on mount
   onMount(() => {
     const savedValue = sessionStorage.getItem(storageKey);
     if (savedValue) {
-      inputValue.set(savedValue);
+      value = savedValue;
     }
 
     // Subscribe to changes and save to sessionStorage
-    const unsubscribe = inputValue.subscribe(value => {
+    const unsubscribe = () => {
       sessionStorage.setItem(storageKey, value);
-    });
+    };
 
     return () => unsubscribe();
   });
 
   // function to clear the input including the store
   export function clearInput() {
-    inputValue.set('');
     sessionStorage.removeItem(storageKey);
+  }
+
+  function handleInput(event) {
+    sessionStorage.setItem(storageKey, event.target.value);
   }
 </script>
 
-<div style="--horizontal-padding: {horizontalPadding}; --vertical-padding: {verticalPadding}">
+<div
+  style="--horizontal-padding: {horizontalPadding}; --vertical-padding: {verticalPadding}"
+>
   <input
     type="text"
-    bind:value={$inputValue}
+    bind:value={value}
     {placeholder}
     size={length}
     class="persistent-input"
+    oninput={handleInput}
   />
 </div>
 
@@ -63,4 +71,4 @@
   .persistent-input::placeholder {
     color: #a0a0a0;
   }
-</style> 
+</style>

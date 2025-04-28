@@ -13,9 +13,9 @@
     <hr>
 
     <div class="featured-items-container">
-        <ListingIcon name="Macbook Computer"/>
-        <ListingIcon name="Fancy Chair"/>
-        <ListingIcon name="Calculus III Early Transcendentals"/>
+        <ListingIcon name="Macbook Computer" id={5}/>
+        <ListingIcon name="Fancy Chair" id={6} />
+        <ListingIcon name="Calculus III Early Transcendentals" id={25}/>
     </div>
 </div>
 

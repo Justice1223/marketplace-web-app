@@ -4,59 +4,35 @@
   import { getCategories } from "$lib/requests";
   import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
 
+  let {data} = $props();
+
   // Search parameters
-  let searchQuery = "";
-  let selectedCategory = "";
-  let selectedLocation = "";
-  let sortBy = $state("Most Recent");
+  let searchQuery = $state(data.params.q);
+  let sortBy = $state(data.params.sort ?? "recent");
   let viewMode = $state("grid"); // 'grid' or 'list'
 
   // Categories with counts
   let categories = $state({});
 
+  let results = $state({
+    count: data.count,
+    results: data.results
+  });
   onMount(async () => {
     categories = await getCategories();
   });
 
+  async function doSearch() {
+
+  }
   // Track selected categories
   /**
    * @type {any[]}
    */
   let selectedCategories = $state([]);
 
-  // Mock search results
-  const searchResults = [
-    {
-      id: 1,
-      name: "11inch Macbook Air",
-      category: "Electronics",
-      date: "26th December",
-      description:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Explicabo, aliquam!",
-      rating: 4,
-    },
-    {
-      id: 2,
-      name: "Study Table Combo",
-      category: "Furniture",
-      date: "26th December",
-      description:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Explicabo, aliquam!",
-      rating: 4,
-    },
-    {
-      id: 3,
-      name: "11inch Macbook Air",
-      category: "Electronics",
-      date: "26th December",
-      description:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Explicabo, aliquam!",
-      rating: 4,
-    },
-  ];
-
   // Price range
-  let priceRange = $state("100");
+  let priceRange = $state(100);
 
   /**
    * @param {string} mode
@@ -81,6 +57,7 @@
     } else {
       selectedCategories = [...selectedCategories, category];
     }
+
   }
 </script>
 
@@ -94,19 +71,19 @@
         <ul>
           <li>
             <label class="filter-link">
-              <input type="radio" name="sort" value="Most Recent" bind:group={sortBy}>
+              <input type="radio" name="sort" value="recent" bind:group={sortBy} checked>
               <span>Most Recent</span>
             </label>
           </li>
           <li>
             <label class="filter-link">
-              <input type="radio" name="sort" value="Price: Low to High" bind:group={sortBy}>
+              <input type="radio" name="sort" value="p_lohi" bind:group={sortBy}>
               <span>Price: Low to High</span>
             </label>
           </li>
           <li>
             <label class="filter-link">
-              <input type="radio" name="sort" value="Price: High to Low" bind:group={sortBy}>
+              <input type="radio" name="sort" value="p_hilo" bind:group={sortBy}>
               <span>Price: High to Low</span>
             </label>
           </li>
@@ -123,10 +100,10 @@
                 <input
                   type="checkbox"
                   value={category.category_name}
-                  checked={selectedCategories.includes(category.category_name)}
-                  onchange={() => toggleCategory(category.category_name)}
+                  checked={selectedCategories.includes(category.category_id)}
+                  onchange={() => toggleCategory(category.category_id)}
                 />
-                <span class:selected={selectedCategories.includes(category.category_name)}>{category.category_name}</span>
+                <span class:selected={selectedCategories.includes(category.category_id)}>{category.category_name}</span>
                 <span class="count">(100+)</span>
               </label>
             </li>
@@ -146,7 +123,7 @@
             class="price-slider"
             bind:value={priceRange}
           />
-          <div class="price-display">${priceRange}</div>
+          <div class="price-display">${priceRange} or less</div>
         </div>
       </section>
     </aside>
@@ -155,8 +132,14 @@
     <main class="results-area">
       <!-- results header -->
       <div class="results-header">
-        <h2>results for "electronics"</h2>
-        <p class="results-count">100 Results on 23 April, 2025</p>
+        <h2>
+          {#if searchQuery?.length ?? 0 !== 0}
+            results for "{searchQuery}"
+          {:else}
+            showing all results
+          {/if}
+        </h2>
+        <p class="results-count">{results.count} Results on 23 April, 2025</p>
 
         <div class="results-controls">
           <div class="view-controls">
@@ -179,11 +162,15 @@
 
       <!-- Results Grid -->
       <div class="results-grid" class:list-view={viewMode === "list"}>
-        {#each searchResults as result}
+        {#if results.count !== 0}
+        {#each results.results as result}
           <div class="result-card">
-            <ListingIcon name={result.name} />
+            <ListingIcon id={result.listing_id} />
           </div>
         {/each}
+        {:else}
+          <h2>We couldn't find anything...</h2>
+        {/if}
       </div>
 
       <!-- Pagination -->
@@ -223,6 +210,11 @@
     color: #333;
     margin-bottom: 1rem;
     font-size: 1.1rem;
+  }
+
+  h2 {
+    color: darkgray;
+    font-weight: 350;
   }
 
   .filter-section ul {

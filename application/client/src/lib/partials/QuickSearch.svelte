@@ -1,27 +1,49 @@
 <script>
+  import { goto } from "$app/navigation";
   import { getCategories } from "$lib/requests";
   import { onMount } from "svelte";
 
 
   let categories = $state({});
+  let searchText = $state("");
+
+  let selectedCategory = $state("");
 
   onMount(async () => {
-    categories = await  getCategories();
+    categories = await getCategories();
   });
+
+  async function makeSearch() {
+    let params = new URLSearchParams();
+    
+    if (searchText.length !== 0) {
+      params.append('q', searchText);
+    }
+    if (selectedCategory.length !== 0) {
+      params.append('c', selectedCategory);
+    }
+
+    const queryString = params.toString();
+    const url = queryString ? `/search?${queryString}` : '/search';
+    
+    await goto(url);
+  }
 </script>
 
 <div class="centered-container">
   <div class="search-container">
-    <form>
-      <input type="text" size="50" placeholder="Find what you need..."/>
-      <select>
-        <option>Choose a Category</option>
+    <div class="search-form">
+      <input bind:value={searchText} type="text" size="50" placeholder="Find what you need..."/>
+      <select bind:value={selectedCategory}>
+        <option value="">Choose A Category...</option>
         {#each categories.categories as category}
-          <option>{category.category_name}</option>
+          <option value={category.category_id}>{category.category_name}</option>
         {/each}
       </select>
-      <input type="submit" value="Search Now">
-    </form>
+      <button onclick={makeSearch}>
+        Search Now
+      </button>
+    </div>
   </div>
 </div>
 
@@ -50,7 +72,7 @@
     color: gray;
   }
 
-  input[type="submit"] {
+  button{
     padding: 0 2em;
     background-color: goldenrod;
     color: white;
@@ -64,7 +86,7 @@
     padding-right: 10em;
   }
 
-  form {
+  .search-form {
     width: 100%;
     display: flex;
     flex-direction: row;

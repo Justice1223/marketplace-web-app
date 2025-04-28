@@ -392,6 +392,22 @@
       padding: 1rem;
     }
 
+    .messages-box {
+      margin-bottom: 1rem;
+    }
+
+    .message-item {
+      padding: 0.75rem;
+    }
+
+    .message-content {
+      font-size: 0.9rem;
+    }
+
+    .message-listing {
+      font-size: 0.8rem;
+    }
+
     .table-header {
       display: none;
     }
@@ -445,6 +461,19 @@
 
     .action-btn {
       font-size: 1rem;
+    }
+
+    .message-header {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .timestamp {
+      font-size: 0.8rem;
+    }
+
+    .message-content {
+      font-size: 0.85rem;
     }
   }
 </style>
