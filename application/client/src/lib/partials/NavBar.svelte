@@ -30,10 +30,6 @@
           <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>
   </ul>
-  <div class="mobile-menu" class:open={isMobileMenuOpen}>
-    <a href="/login" class="mobile-menu-item">Login</a>
-    <a href="/listing/create" class="mobile-menu-item">Create Listing</a>
-  </div>
 </nav>
 
 <style>
@@ -45,11 +41,6 @@
     height: 100%;
   }
 
-  .nav-right {
-    display: flex;
-    align-items: center;
-    gap: 0.3em;
-  }
 
   .button-navbar {
     padding: 0 1.5em;
@@ -133,44 +124,6 @@
     background-color: goldenrod;
   }
 
-  .mobile-menu-button {
-    display: none;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 1.5em;
-    cursor: pointer;
-    padding: 0.5em;
-  }
-
-  .mobile-menu {
-    display: none;
-    background-color: #231161;
-    padding: 1em;
-    position: absolute;
-    top: 6em;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    transform: translateY(-100%);
-    transition: transform 0.3s ease;
-  }
-
-  .mobile-menu.open {
-    transform: translateY(0);
-  }
-
-  .mobile-menu-item {
-    display: block;
-    padding: 1em;
-    color: white;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .mobile-menu-item:last-child {
-    border-bottom: none;
-  }
 
   nav {
     background-color: #231161;
