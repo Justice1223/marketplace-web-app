@@ -1,13 +1,21 @@
 <script>
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+  import { getCategories } from "$lib/requests";
+  import { onMount } from "svelte";
+
+    let categories = $state({});
+
+    onMount(async () => {
+        categories = await getCategories();
+    });
 </script>
 
 <div class="popular-categories-container">
   <h3>FEATURED CATEGORIES</h3>
   <div class="categories-container">
-    <button><MaterialSymbol --color="lightgray" name="menu_book"/>Books</button>
-    <button><MaterialSymbol --color="lightgray" name="memory"/>Electronics</button>
-    <button><MaterialSymbol --color="lightgray" name="chair"/>Furniture</button>
+    {#each categories.categories as category}
+    <button><MaterialSymbol --color="lightgray" name={category.category_symbol} />{category.category_name}</button>
+    {/each}
   </div>
 </div>
 

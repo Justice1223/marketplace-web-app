@@ -1,16 +1,24 @@
 <script>
-  import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+  import { getCategories } from "$lib/requests";
+  import { onMount } from "svelte";
 
+
+  let categories = $state({});
+
+  onMount(async () => {
+    categories = await  getCategories();
+  });
 </script>
+
 <div class="centered-container">
   <div class="search-container">
     <form>
       <input type="text" size="50" placeholder="Find what you need..."/>
       <select>
-        <option>Category</option>
-        <option>Books</option>
-        <option>Electronics</option>
-        <option>Furniture</option>
+        <option>Choose a Category</option>
+        {#each categories.categories as category}
+          <option>{category.category_name}</option>
+        {/each}
       </select>
       <input type="submit" value="Search Now">
     </form>

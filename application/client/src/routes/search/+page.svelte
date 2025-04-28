@@ -1,28 +1,28 @@
 <script>
   import { onMount } from "svelte";
   import ListingIcon from "$lib/components/ListingIcon.svelte";
+  import { getCategories } from "$lib/requests";
+  import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
 
   // Search parameters
   let searchQuery = "";
   let selectedCategory = "";
   let selectedLocation = "";
-  let sortBy = "Most Recent";
-  let viewMode = "grid"; // 'grid' or 'list'
+  let sortBy = $state("Most Recent");
+  let viewMode = $state("grid"); // 'grid' or 'list'
 
   // Categories with counts
-  const categories = [
-    { name: "All", count: 543 },
-    { name: "Laptops", count: 93 },
-    { name: "Iphone", count: 233 },
-    { name: "Microsoft", count: 183 },
-    { name: "Monitors", count: 343 },
-  ];
+  let categories = $state({});
+
+  onMount(async () => {
+    categories = await getCategories();
+  });
 
   // Track selected categories
   /**
    * @type {any[]}
    */
-  let selectedCategories = [];
+  let selectedCategories = $state([]);
 
   // Mock search results
   const searchResults = [
@@ -56,7 +56,7 @@
   ];
 
   // Price range
-  let priceRange = "100";
+  let priceRange = $state("100");
 
   /**
    * @param {string} mode
@@ -116,17 +116,18 @@
       <section class="filter-section">
         <h3>Categories</h3>
         <ul>
-          {#each categories as category}
+          {#each categories.categories as category}
             <li>
               <label class="filter-link">
+                <MaterialSymbol name={category.category_symbol} --color="darkgray" />
                 <input
                   type="checkbox"
-                  value={category.name}
-                  checked={selectedCategories.includes(category.name)}
-                  on:change={() => toggleCategory(category.name)}
+                  value={category.category_name}
+                  checked={selectedCategories.includes(category.category_name)}
+                  onchange={() => toggleCategory(category.category_name)}
                 />
-                <span class:selected={selectedCategories.includes(category.name)}>{category.name}</span>
-                <span class="count">({category.count})</span>
+                <span class:selected={selectedCategories.includes(category.category_name)}>{category.category_name}</span>
+                <span class="count">(100+)</span>
               </label>
             </li>
           {/each}
@@ -162,13 +163,13 @@
             <span>Views</span>
             <button
               class="view-button {viewMode === 'grid' ? 'active' : ''}"
-              on:click={() => toggleView("grid")}
+              onclick={() => toggleView("grid")}
             >
               □
             </button>
             <button
               class="view-button {viewMode === 'list' ? 'active' : ''}"
-              on:click={() => toggleView("list")}
+              onclick={() => toggleView("list")}
             >
               ☰
             </button>
@@ -237,6 +238,8 @@
     color: #666;
     text-decoration: none;
     cursor: pointer;
+    align-items: center;
+    gap: 0.2em;
   }
 
   .filter-link input[type="radio"] {

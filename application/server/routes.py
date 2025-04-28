@@ -31,12 +31,12 @@ def get_categories():
         cursor = connection.cursor(dictionary=True)
 
         # Execute the query to get distinct categories
-        query = "SELECT DISTINCT category_name FROM FullMarketPlaceView"
+        query = "SELECT * FROM Category"
         cursor.execute(query)
         categories = cursor.fetchall()
 
         # Return a list of all the category names as a JSON object
-        category_list = [category['category_name'] for category in categories]
+        category_list = categories
         return jsonify(category_list)
     except Error as e:
         # Handle errors if needed
