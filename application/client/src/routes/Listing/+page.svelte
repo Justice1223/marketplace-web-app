@@ -323,26 +323,6 @@ queueMicrotask
     padding: 1.5rem;
   }
 
-  .tabs-header {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid #dee2e6;
-  }
-
-  .tab-btn {
-    padding: 0.75rem 1.5rem;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: #666;
-  }
-
-  .tab-btn.active {
-    color: #007bff;
-    border-bottom: 2px solid #007bff;
-  }
-
   .specifications table {
     width: 100%;
     border-collapse: collapse;
@@ -395,5 +375,85 @@ queueMicrotask
   .seller-listings {
     color: #888;
     font-size: 0.95rem;
+  }
+
+  @media (max-width: 768px) {
+    .product-content {
+      grid-template-columns: 1fr;
+    }
+
+    .product-header {
+      padding: 1rem;
+    }
+
+    .product-title {
+      font-size: 1.8rem;
+    }
+
+    .list-inline {
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .main-image img {
+      max-height: 300px;
+      object-fit: contain;
+    }
+
+    .thumbnail-strip {
+      justify-content: center;
+    }
+
+    .thumbnail-btn img {
+      width: 60px;
+      height: 60px;
+    }
+
+    .product-details {
+      padding: 1rem;
+    }
+
+    .price-box h2 {
+      font-size: 1.5rem;
+    }
+
+    .seller-profile {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .specifications table {
+      font-size: 0.9rem;
+    }
+
+    .specifications td {
+      padding: 0.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .product-title {
+      font-size: 1.5rem;
+    }
+
+    .main-image img {
+      max-height: 250px;
+    }
+
+    .thumbnail-btn img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .price-box h2 {
+      font-size: 1.3rem;
+    }
+
+    .contact-btn, .offer-btn {
+      padding: 0.6rem;
+      font-size: 11pt;
+    }
   }
 </style>

@@ -45,5 +45,36 @@
         align-items: center;
         gap: 0.3em;
     }
-    
+
+    @media (max-width: 768px) {
+        .popular-categories-container {
+            min-width: 100%;
+            padding: 1em;
+        }
+
+        .categories-container {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.4em 0.8em;
+            font-size: 0.9em;
+        }
+    }
+
+    @media (max-width: 480px) {
+        h3 {
+            font-size: 1.1em;
+        }
+
+        .categories-container {
+            gap: 0.3em;
+        }
+
+        button {
+            padding: 0.3em 0.6em;
+            font-size: 0.8em;
+        }
+    }
 </style>

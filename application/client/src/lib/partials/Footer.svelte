@@ -127,11 +127,11 @@
         margin: 0;
     }
 
-    @media screen and (max-width: 768px) {
+    @media (max-width: 768px) {
         .footer-content {
             flex-direction: column;
             gap: 2em;
-            padding: 0 1.5em;
+            padding: 0 1em;
         }
 
         .footer-logo-section {
@@ -140,7 +140,7 @@
         }
 
         .footer-logo-section img {
-            height: 4em;
+            margin: 0 auto 1em;
         }
 
         .footer-links {
@@ -158,33 +158,7 @@
 
         .footer-bottom {
             margin-top: 2em;
-            padding: 1.5em 1em;
-        }
-
-        .footer-bottom p {
-            font-size: 0.75em;
-        }
-    }
-
-    @media screen and (max-width: 480px) {
-        footer {
-            padding: 2em 0 0 0;
-        }
-
-        .footer-logo-section img {
-            height: 3em;
-        }
-
-        .footer-logo-section p {
-            font-size: 0.8em;
-        }
-
-        .link-section h3 {
-            font-size: 1.1em;
-        }
-
-        .link-section ul li a {
-            font-size: 0.85em;
+            padding: 1em;
         }
     }
 </style>
