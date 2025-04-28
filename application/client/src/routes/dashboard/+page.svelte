@@ -32,6 +32,21 @@
     archivedAds: 12,
     pendingApproval: 23,
   };
+
+  let messages = [
+    {
+      sender: "John Smith",
+      content: "Is the Macbook Pro still available?",
+      timestamp: "2 hours ago",
+      listing: "Macbook Pro 15inch"
+    },
+    {
+      sender: "Sarah Johnson",
+      content: "I'm interested in the Study Table Combo",
+      timestamp: "1 day ago",
+      listing: "Study Table Combo"
+    }
+  ];
 </script>
 
 <div class="dashboard-container">
@@ -82,6 +97,23 @@
 
   <!-- Listings Section -->
   <div class="listings-section">
+    <!-- Messages Box -->
+    <div class="messages-box">
+      <h2>Recent Messages</h2>
+      <div class="messages-list">
+        {#each messages as message}
+          <div class="message-item">
+            <div class="message-header">
+              <span class="sender">{message.sender}</span>
+              <span class="timestamp">{message.timestamp}</span>
+            </div>
+            <div class="message-content">{message.content}</div>
+            <div class="message-listing">Re: {message.listing}</div>
+          </div>
+        {/each}
+      </div>
+    </div>
+
     <h2>My Listings</h2>
     <div class="listings-table">
       <div class="table-header">
@@ -224,6 +256,51 @@
     border-radius: 8px;
     padding: 2rem;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .messages-box {
+    margin-bottom: 2rem;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .messages-list {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .message-item {
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+  }
+
+  .message-item:last-child {
+    border-bottom: none;
+  }
+
+  .message-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .sender {
+    font-weight: bold;
+  }
+
+  .timestamp {
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .message-content {
+    margin-bottom: 0.5rem;
+  }
+
+  .message-listing {
+    font-size: 0.9rem;
+    color: #666;
   }
 
   .listings-table {

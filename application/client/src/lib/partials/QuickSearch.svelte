@@ -82,7 +82,7 @@
 
   @media (max-width: 768px) {
     .centered-container {
-      padding: 0 1em;
+      padding: 0;
     }
 
     .search-container {
