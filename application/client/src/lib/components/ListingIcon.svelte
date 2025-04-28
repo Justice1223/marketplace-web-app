@@ -2,24 +2,51 @@
   import placeholder from "$lib/images/placeholder.jpg";
   import MaterialSymbol from "./MaterialSymbol.svelte";
   import { goto } from "$app/navigation";
-  let { name } = $props();
+  import { image_base } from "$lib/origin";
+  import { onMount } from "svelte";
+  import { getListing } from "$lib/requests.js"
+  let { id = -1 } = $props();
 
   function navigateToProduct() {
-    goto(`/ProductPage?name=${encodeURIComponent(name)}`);
+    goto(`/listing`);
   }
+
+  let listingInfo = $state({});
+
+  let imageIcon = $derived(listingInfo.prod_images ? `${image_base}/${listingInfo.prod_images}` : placeholder);
+  let category = $derived.by(() => {
+    if (!listingInfo.category_name) {
+      return {
+        name: "none",
+        symbol: "help",
+        id: -1
+      };
+    }
+
+    return {
+      name: listingInfo.category_name,
+      symbol: listingInfo.category_symbol,
+      id: listingInfo.category_id
+    };
+  });
+
+  onMount(async () => {
+    if (id !== -1) {
+      listingInfo = await getListing(id);
+    }
+  });
 </script>
 
-<div class="listing-icon-container" on:click={navigateToProduct} role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && navigateToProduct()}>
-  <img src={placeholder} alt="Placeholder" />
-  <h5>{name}</h5>
+<div class="listing-icon-container" onclick={navigateToProduct} role="button" tabindex="0" onkeydown={(e) => e.key === 'Enter' && navigateToProduct()}>
+  <img src={imageIcon} alt="Placeholder" />
+  <h5>{listingInfo.prod_name ?? "unknown"}</h5>
   <ul class="attributes-info-top">
-    <li><MaterialSymbol --color="darkgray" name="memory" /><span>Electronics</span></li>
-    <li><span>Price: $ 5.00</span></li>
+    <li><MaterialSymbol --color="darkgray" name={category.symbol} /><span>{category.name}</span></li>
+    <li><span>Price: $ {listingInfo.selling_price ?? "invaluable"}</span></li>
     <li><MaterialSymbol --color="darkgrey" name="star" /><span>Open to Barter</span></li>
   </ul>
   <p>
-    Lorem ipsum dolor sit amet, consectetur adipisicing elit. Explicabo,
-    aliquam!
+    {listingInfo.header_text ?? "What is this? Like what?"}
   </p>
 </div>
 
@@ -45,9 +72,15 @@
     outline-offset: 2px;
   }
 
+  .listing-icon-container:hover {
+    transform: scale(1.05);
+    transition: transform 0.3s ease;
+  }
+
   .listing-icon-container > img {
     width: 18em;
     border-radius: 2em;
+    height: 18em;
   }
 
   p {
@@ -70,12 +103,13 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    gap: 0.3em;
   }
 
   span {
     color: darkgray;
-    vertical-align: center;
     font-size: 10pt;
+    line-height: 1;
   }
 
   .attributes-info-top {
@@ -86,5 +120,10 @@
     flex-direction: row;
     list-style: none;
     gap: 0.8em;
+  }
+
+  .attributes-info-top :global(.material-symbols-outlined) {
+    font-size: 16px;
+    line-height: 1;
   }
 </style>

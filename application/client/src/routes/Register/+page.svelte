@@ -5,7 +5,12 @@
     let agreed = false;
     let errorMessage = '';
   
-    function handleRegister() {
+    /**
+   * @param {{ preventDefault: () => void; }} e
+   */
+    function handleRegister(e) {
+      e.preventDefault();
+      
       if (!agreed) {
         errorMessage = "You must agree to the terms and services.";
         return;
@@ -19,108 +24,196 @@
       errorMessage = '';
       alert(`Registered with:\nEmail: ${email}`);
     }
-  </script>
-  
-  <!-- Navigation -->
-  <nav class="nav">
-    <a href="/" class="logo">🏠</a>
-  </nav>  
-  
-  <!-- Register Form -->
-  <main class="register-container">
-    <h1>Register</h1>
-  
-    <input type="email" placeholder="Email" bind:value={email} />
-    <input type="password" placeholder="Password" bind:value={password} />
-    <input type="password" placeholder="Verify Password" bind:value={confirmPassword} />
-  
-    <div class="checkbox-container">
-      <input type="checkbox" bind:checked={agreed} id="terms" />
-      <label for="terms">I agree to terms and services</label>
-    </div>
-  
-    {#if errorMessage}
-      <p class="error">{errorMessage}</p>
-    {/if}
-  
-    <button on:click={handleRegister}>Sign Up</button>
-  
+</script>
+
+<main class="register-container">
+  <div class="register-card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Join us to get started</p>
+
+    <form on:submit={handleRegister}>
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input 
+          id="email"
+          type="email" 
+          placeholder="Enter your email" 
+          bind:value={email}
+          required
+        />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input 
+          id="password"
+          type="password" 
+          placeholder="Create a password" 
+          bind:value={password}
+          required
+        />
+      </div>
+
+      <div class="input-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input 
+          id="confirmPassword"
+          type="password" 
+          placeholder="Confirm your password" 
+          bind:value={confirmPassword}
+          required
+        />
+      </div>
+
+      <div class="checkbox-container">
+        <input 
+          type="checkbox" 
+          id="terms" 
+          bind:checked={agreed}
+        />
+        <label for="terms">I agree to the terms and services</label>
+      </div>
+
+      {#if errorMessage}
+        <p class="error">{errorMessage}</p>
+      {/if}
+
+      <button type="submit" class="register-button">Create Account</button>
+    </form>
+
     <div class="login-link">
-      Already have an account? <a href="/login">Log in here.</a>
+      Already have an account? <a href="/login">Sign in here</a>
     </div>
-  </main>
-  
-  <style>
-    .nav {
-      background: #f5f5f5;
-      padding: 1rem;
-      border-bottom: 1px solid #ddd;
-    }
-  
-    .logo {
-      font-weight: bold;
-    }
-  
-    .register-container {
-      max-width: 400px;
-      margin: 5rem auto;
-      padding: 2rem;
-      text-align: center;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-      border-radius: 8px;
-    }
-  
-    input[type="email"],
-    input[type="password"] {
-      display: block;
-      width: 100%;
-      padding: 0.75rem;
-      margin: 0.75rem 0;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 1rem;
-    }
-  
-    .checkbox-container {
-      display: flex;
-      align-items: center;
-      margin: 0.75rem 0;
-      font-size: 0.9rem;
-      justify-content: left;
-    }
-  
-    .checkbox-container input {
-      margin-right: 0.5rem;
-    }
-  
-    .error {
-      color: red;
-      font-size: 0.9rem;
-      margin: 0.5rem 0;
-    }
-  
-    button {
-      padding: 0.75rem 1.5rem;
-      font-size: 1rem;
-      background-color: white;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-top: 1rem;
-    }
-  
-    .login-link {
-      margin-top: 1rem;
-      font-size: 0.85rem;
-    }
-  
-    .login-link a {
-      color: #007BFF;
-      text-decoration: none;
-    }
-  
-    .login-link a:hover {
-      text-decoration: underline;
-    }
-  </style>
+  </div>
+</main>
+
+<style>
+  :global(body) {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  .register-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .register-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 420px;
+  }
+
+  h1 {
+    margin: 0 0 0.5rem 0;
+    color: #2d3748;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    color: #718096;
+    margin: 0 0 2rem 0;
+    font-size: 1rem;
+  }
+
+  .input-group {
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: goldenrod;
+    box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1);
+  }
+
+  input::placeholder {
+    color: #a0aec0;
+  }
+
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .checkbox-container input[type="checkbox"] {
+    width: auto;
+    margin-right: 0.75rem;
+  }
+
+  .checkbox-container label {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #4a5568;
+  }
+
+  .error {
+    color: #e53e3e;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
+  .register-button {
+    width: 100%;
+    padding: 1rem;
+    background: goldenrod;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .register-button:hover {
+    background: gold;
+  }
+
+  .login-link {
+    margin-top: 2rem;
+    text-align: center;
+    color: #718096;
+    font-size: 0.875rem;
+  }
+
+  .login-link a {
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .login-link a:hover {
+    color: gold;
+  }
+</style>
   

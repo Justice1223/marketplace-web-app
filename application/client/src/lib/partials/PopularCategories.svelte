@@ -1,14 +1,21 @@
 <script>
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+  import { getCategories } from "$lib/requests";
+  import { onMount } from "svelte";
+
+    let categories = $state({});
+
+    onMount(async () => {
+        categories = await getCategories();
+    });
 </script>
 
 <div class="popular-categories-container">
   <h3>FEATURED CATEGORIES</h3>
-  <hr>
   <div class="categories-container">
-    <button><MaterialSymbol --color="lightgray" name="menu_book"/>Books</button>
-    <button><MaterialSymbol --color="lightgray" name="memory"/>Electronics</button>
-    <button><MaterialSymbol --color="lightgray" name="chair"/>Furniture</button>
+    {#each categories.categories as category}
+    <button><MaterialSymbol --color="lightgray" name={category.category_symbol} />{category.category_name}</button>
+    {/each}
   </div>
 </div>
 
@@ -22,10 +29,18 @@
         min-width: 35%;
     }
 
+    h3 {
+        color: white;
+    }
+
     .categories-container {
         display: flex;
         flex-direction: row;
         gap: 0.4em;
+    }
+    
+    h3 {
+        padding-bottom: 0.6em;
     }
 
     button {
@@ -38,10 +53,36 @@
         align-items: center;
         gap: 0.3em;
     }
-    
-    hr {
-        width: 100%;
-        color: lightgray;
-        font-weight: 50;
+
+    @media (max-width: 768px) {
+        .popular-categories-container {
+            min-width: 100%;
+            padding: 1em;
+        }
+
+        .categories-container {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.4em 0.8em;
+            font-size: 0.9em;
+        }
+    }
+
+    @media (max-width: 480px) {
+        h3 {
+            font-size: 1.1em;
+        }
+
+        .categories-container {
+            gap: 0.3em;
+        }
+
+        button {
+            padding: 0.3em 0.6em;
+            font-size: 0.8em;
+        }
     }
 </style>

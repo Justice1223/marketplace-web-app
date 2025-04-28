@@ -1,285 +1,459 @@
-<script lang="ts">
-  import backgroundImg from "$lib/images/home-bg.png";
-  import QuickSearch from "$lib/partials/QuickSearch.svelte";
-  import PopularCategories from "$lib/partials/PopularCategories.svelte";
-  import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
+<script>
+  import { goto } from "$app/navigation";
+  import { page } from "$app/stores";
 
-  let listingName = '';
-  let description = '';
-  let price = '';
-  let categories: string[] = [];
-  let newCategory = '';
-  let images: File[] = [];
-  let imagePreviews: string[] = [];
+  import placeholder from "$lib/images/placeholder.jpg";
 
-  function handleFileChange(event: Event) {
-    const target = event.target as HTMLInputElement;
-    const files = target.files;
-    if (files) {
-      for (const file of files) {
-        const url = URL.createObjectURL(file);
-        imagePreviews.push(url);
-        images.push(file);
-      }
+  // Get product name from URL parameter
+  $: productName = $page.url.searchParams.get('name') || "Macbook Computer";
+  $: console.log("Product Name from URL:", productName); // Debug log
+queueMicrotask
+  // Product data
+  $: product = {
+    name: productName,
+    price: 450,
+    seller: "Andrew",
+    category: "Electronics",
+    location: "Manzanita SFSU",
+    description: "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Officia laudantium beatae quod perspiciatis, neque dolores eos rerum, ipsa iste cum culpa numquam amet provident eveniet pariatur.",
+    specifications: {
+      "seller price": "$450",
+      added: "26th December",
+      brand: "Apple",
+      condition: "Used",
     }
+  };
+
+  $: console.log("Product object:", product); // Debug log
+
+  // Image carousel state
+  let currentSlide = 0;
+  let slides = [
+    "https://placehold.co/600x400?text=Product+Image+1",
+    "https://placehold.co/600x400?text=Product+Image+2",
+    "https://placehold.co/600x400?text=Product+Image+3"
+  ];
+
+  function nextSlide() {
+    currentSlide = (currentSlide + 1) % slides.length;
   }
 
-  function addCategory() {
-    if (newCategory.trim() !== '') {
-      categories.push(newCategory.trim());
-      newCategory = '';
-    }
-  }
-
-  function submitListing() {
-    alert("✅ Listing submitted successfully!");
-    // Reset for demonstration
-    listingName = '';
-    description = '';
-    price = '';
-    categories = [];
-    newCategory = '';
-    images = [];
-    imagePreviews = [];
-  }
-
-  function cancelListing() {
-    listingName = '';
-    description = '';
-    price = '';
-    categories = [];
-    newCategory = '';
-    images = [];
-    imagePreviews = [];
+  function prevSlide() {
+    currentSlide = (currentSlide - 1 + slides.length) % slides.length;
   }
 </script>
 
-<div class="listing-page">
-  <main class="listing-editor">
-    <h1>Create New Listing</h1>
-    
-    <div class="listing-content">
-      <div class="info-column">
-        <div class="field">
-          <label for="listing-name">Listing Name ✏️</label>
-          <input 
-            id="listing-name"
-            type="text" 
-            bind:value={listingName} 
-            placeholder="Enter a descriptive title for your listing..." 
-            maxlength="100"
-            required
-          />
-          <div class="field-hint">Maximum 100 characters</div>
-        </div>
-
-        <div class="field">
-          <label for="listing-description">Description ✏️</label>
-          <textarea 
-            id="listing-description"
-            rows="6" 
-            bind:value={description} 
-            placeholder="Provide detailed information about your item. Include condition, features, and any relevant details..."
-            maxlength="1000"
-            required
-          ></textarea>
-          <div class="field-hint">Maximum 1000 characters</div>
-        </div>
-
-        <div class="field">
-          <label>Categories</label>
-          <div class="category-bar">
-            <input type="text" bind:value={newCategory} placeholder="New category..." />
-            <button on:click={addCategory}>➕</button>
-          </div>
-          <div class="category-list">
-            {#each categories as cat}
-              <span class="chip">{cat}</span>
-            {/each}
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Price</label>
-          <input type="number" min="0" step="0.01" bind:value={price} placeholder="$0.00" />
-        </div>
-
-        <div class="actions">
-          <button class="cancel" on:click={cancelListing}>❌ Cancel</button>
-          <button class="submit" on:click={submitListing}>✅ Submit</button>
-        </div>
+<div class="product-page">
+  <div class="container">
+    <!-- Product Header -->
+    <div class="product-header">
+      <h1 class="product-title">{product.name}</h1>
+      <div class="product-meta">
+        <ul class="list-inline">
+          <li><i class="fa fa-user"></i> Posted By: <a href="/user-profile">{product.seller}</a></li>
+          <li><i class="fa fa-folder"></i> Category: <a href="/category">{product.category}</a></li>
+          <li><i class="fa fa-map-marker"></i> Location: <a href="/location">{product.location}</a></li>
+        </ul>
       </div>
+    </div>
 
-      <div class="upload-column">
-        <label for="upload" class="upload-box">
-          <div>⬆️ Upload</div>
-          <input id="upload" type="file" multiple on:change={handleFileChange} hidden />
-        </label>
-
-        <!-- Image Previews -->
-        <div class="thumbnails">
-          {#each imagePreviews as src}
-            <img src={src} alt="Preview" />
+    <!-- Product Content -->
+    <div class="product-content">
+      <!-- Left Column - Images -->
+      <div class="product-images">
+        <div class="main-image">
+          <img src={slides[currentSlide]} alt={product.name} />
+          <button class="prev" onclick={prevSlide} aria-label="Previous image">❮</button>
+          <button class="next" onclick={nextSlide} aria-label="Next image">❯</button>
+        </div>
+        <div class="thumbnail-strip">
+          {#each slides as slide, i}
+            <button 
+              class="thumbnail-btn"
+              class:active={i === currentSlide}
+              onclick={() => currentSlide = i}
+              onkeydown={(e) => e.key === 'Enter' && (currentSlide = i)}
+              aria-label="View image {i + 1}"
+            >
+              <img src={slide} alt="Thumbnail {i + 1}" />
+            </button>
           {/each}
         </div>
       </div>
+
+      <!-- Right Column - Details -->
+      <div class="product-details">
+        <div class="price-box">
+          <h2>${product.price}</h2>
+          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
+          <button class="offer-btn">Make an Offer</button>
+        </div>
+
+        <div class="seller-info">
+          <h3>Seller Information</h3>
+          <div class="seller-profile">
+            <a href="/dashboard" tabindex="0">
+              <img src={placeholder} alt="Seller Profile" class="seller-avatar" />
+            </a>
+            <div class="seller-meta">
+              <a href="/dashboard" class="seller-name" tabindex="0">{product.seller}</a>
+              <span class="seller-listings">Total Listings: 12</span>
+            </div>
+          </div>
+          <p>Member Since Jun 27, 2023</p>
+          <a href="/search">See all listings</a>
+        </div>
+
+        <div class="safety-tips">
+          <h3>Safety Tips</h3>
+          <ul>
+            <li>Meet seller at one of our pre-approved meetup locations</li>
+            <li>Check the item before you buy</li>
+            <li>Pay only after collecting the item</li>
+          </ul>
+        </div>
+      </div>
     </div>
-  </main>
+
+    <!-- Product Tabs -->
+    <div class="product-tabs">
+      <div class="tab-content">
+        <div class="product-description">
+          <h3>Product Description</h3>
+          <p>{product.description}</p>
+        </div>
+
+        <div class="specifications">
+          <h3>Product Specifications</h3>
+          <table>
+            <tbody>
+              {#each Object.entries(product.specifications) as [key, value]}
+                <tr>
+                  <td>{key}</td>
+                  <td>{value}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
-  .listing-page {
-    padding: 2rem;
+  .product-page {
+    padding: 2rem 0;
     background: #f8f9fa;
-    min-height: 100vh;
   }
 
-  .listing-editor {
+  .container {
     max-width: 1200px;
     margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  .product-header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .product-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+    text-align: center;
+    text-transform: capitalize;
+  }
+
+  .product-meta {
+    color: #666;
+  }
+
+  .list-inline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
     display: flex;
-    flex-direction: column;
     gap: 2rem;
   }
 
-  h1 {
-    text-align: center;
-    color: #333;
+  .list-inline a {
+    color: var(--primary-color);
+    text-decoration: none;
+  }
+
+  .product-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
     margin-bottom: 2rem;
   }
 
-  .listing-content {
-    display: flex;
-    gap: 2rem;
-    align-items: flex-start;
-  }
-
-  .upload-column {
-    flex: 0 0 300px;
-    position: sticky;
-    top: 2rem;
-  }
-
-  .info-column {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .upload-box {
-    display: block;
-    width: 100%;
-    height: 200px;
-    border: 2px dashed #ccc;
+  .product-images {
+    background: white;
+    padding: 1rem;
     border-radius: 8px;
-    text-align: center;
-    padding: 2rem;
-    cursor: pointer;
-    font-size: 1.2rem;
-    margin-bottom: 1rem;
-    background: #fafafa;
   }
 
-  .thumbnails {
+  .main-image {
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  .main-image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .prev, .next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    padding: 1rem;
+    cursor: pointer;
+  }
+
+  .prev { left: 0; }
+  .next { right: 0; }
+
+  .thumbnail-strip {
     display: flex;
     gap: 0.5rem;
-    flex-wrap: wrap;
+    overflow-x: auto;
   }
 
-  .thumbnails img {
+  .thumbnail-btn {
+    padding: 0;
+    border: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+  }
+
+  .thumbnail-btn.active {
+    border-color: #007bff;
+  }
+
+  .thumbnail-btn img {
     width: 80px;
     height: 80px;
     object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid #ccc;
   }
 
-  .field {
-    margin-bottom: 1.5rem;
+  .product-details {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
   }
 
-  .field label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    color: #333;
+  .price-box {
+    text-align: center;
+    margin-bottom: 2rem;
   }
 
-  .field-hint {
-    font-size: 0.8rem;
-    color: #666;
-    margin-top: 0.25rem;
+  .price-box h2 {
+    font-size: 2rem;
+    color: var(--color-darkblue-1);
+    margin-bottom: 1rem;
   }
 
-  input[type="text"], input[type="number"], textarea {
+  .contact-btn, .offer-btn {
     width: 100%;
-    padding: 0.8rem;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    box-sizing: border-box;
-    font-size: 1rem;
-    transition: border-color 0.2s ease;
-  }
-
-  input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
-    outline: none;
-    border-color: #007BFF;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 120px;
-  }
-
-  .category-bar {
-    display: flex;
-    gap: 0.5rem;
+    padding: 0.75rem;
     margin-bottom: 0.5rem;
-  }
-
-  .chip {
-    display: inline-block;
-    background: #e0e0e0;
-    padding: 0.3rem 0.6rem;
-    border-radius: 12px;
-    margin-right: 0.3rem;
-    font-size: 0.9rem;
-    color: #333;
-  }
-
-  .actions {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-
-  .cancel, .submit {
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
     border: none;
-    border-radius: 6px;
+    border-radius: 0.1em;
     cursor: pointer;
+    font-size: 12pt;
   }
 
-  .cancel {
-    background-color: #ccc;
-    color: #333;
+  .contact-btn {
+    background: transparent;
+    color: darkgray;
+    border: 0.1em solid darkgray;
   }
 
-  .submit {
-    background-color: #007BFF;
+  .contact-btn:hover {
+    background: darkgray;
     color: white;
   }
 
+  .offer-btn {
+    background: goldenrod;
+    color: white;
+  }
+
+  .offer-btn:hover {
+    background: gold;
+    color: white;
+  }
+
+  .seller-info, .safety-tips {
+    margin-top: 2rem;
+  }
+
+  .safety-tips ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .safety-tips li {
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+    position: relative;
+  }
+
+  .safety-tips li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #28a745;
+  }
+
+  .product-tabs {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  .specifications table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .specifications td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .specifications td:first-child {
+    font-weight: bold;
+    width: 40%;
+  }
+
+  .seller-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .seller-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid #eee;
+    transition: border 0.2s;
+  }
+  .seller-avatar:focus, .seller-avatar:hover {
+    border: 2px solid #007bff;
+  }
+  .seller-meta {
+    display: flex;
+    flex-direction: column;
+  }
+  .seller-name {
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+    outline: none;
+  }
+  .seller-name:focus, .seller-name:hover {
+    color: #007bff;
+    text-decoration: underline;
+  }
+  .seller-listings {
+    color: #888;
+    font-size: 0.95rem;
+  }
+
   @media (max-width: 768px) {
-    .listing-content {
-      flex-direction: column;
+    .product-content {
+      grid-template-columns: 1fr;
     }
 
-    .upload-column {
-      flex: none;
-      width: 100%;
-      position: static;
+    .product-header {
+      padding: 1rem;
+    }
+
+    .product-title {
+      font-size: 1.8rem;
+    }
+
+    .list-inline {
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .main-image img {
+      max-height: 300px;
+      object-fit: contain;
+    }
+
+    .thumbnail-strip {
+      justify-content: center;
+    }
+
+    .thumbnail-btn img {
+      width: 60px;
+      height: 60px;
+    }
+
+    .product-details {
+      padding: 1rem;
+    }
+
+    .price-box h2 {
+      font-size: 1.5rem;
+    }
+
+    .seller-profile {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .specifications table {
+      font-size: 0.9rem;
+    }
+
+    .specifications td {
+      padding: 0.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .product-title {
+      font-size: 1.5rem;
+    }
+
+    .main-image img {
+      max-height: 250px;
+    }
+
+    .thumbnail-btn img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .price-box h2 {
+      font-size: 1.3rem;
+    }
+
+    .contact-btn, .offer-btn {
+      padding: 0.6rem;
+      font-size: 11pt;
     }
   }
 </style>
