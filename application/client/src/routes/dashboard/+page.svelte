@@ -27,23 +27,17 @@
     },
   ];
 
-  let stats = {
-    favoriteAds: 5,
-    archivedAds: 12,
-    pendingApproval: 23,
-  };
-
   let messages = [
     {
       sender: "John Smith",
       content: "Is the Macbook Pro still available?",
-      timestamp: "2 hours ago",
+      timestamp: "1/27/2025",
       listing: "Macbook Pro 15inch"
     },
     {
       sender: "Sarah Johnson",
       content: "I'm interested in the Study Table Combo",
-      timestamp: "1 day ago",
+      timestamp: "3/4/2025",
       listing: "Study Table Combo"
     }
   ];
@@ -64,22 +58,6 @@
     </div>
 
     <!-- Sidebar Navigation -->
-    <nav class="dashboard-nav">
-      <button class="nav-item active">
-        <span class="icon"><MaterialSymbol name="bar_chart" /></span>
-        My Stats
-      </button>
-      <button class="nav-item">
-        <span class="icon"><MaterialSymbol name="shopping_cart" /></span>
-        <span>Sold Listings</span>
-        <span class="count">{stats.archivedAds}</span>
-      </button>
-      <button class="nav-item">
-        <span class="icon"><MaterialSymbol name="pending_actions" /></span>
-        <span>Pending Sales</span>
-        <span class="count">{stats.pendingApproval}</span>
-      </button>
-    </nav>
     <nav class="dashboard-nav">
       <button class="nav-item active">
         Account Actions
