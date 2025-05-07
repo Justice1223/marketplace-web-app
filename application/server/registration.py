@@ -7,6 +7,7 @@ Description: Log in and registration authentication handled
 from flask import Flask, request, jsonify
 app = Flask(__name__)
 
+
 # Login route
 @app.route("/api/login", methods=["POST"])
 def login():
@@ -69,7 +70,6 @@ def register():
     # Print
     print(f"Registration attempt for {email}, Password: {password}, Terms Accepted: {terms_accepted}")
 
-    
     return jsonify({"message": "Registration successful"}), 200
 
 
