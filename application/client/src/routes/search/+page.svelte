@@ -7,8 +7,8 @@
   let {data} = $props();
 
   // Search parameters
-  let searchQuery = $state(data.params.q);
-  let sortBy = $state(data.params.sort ?? "recent");
+  let searchQuery = $state(data.params?.q ?? "");
+  let sortBy = $state(data.params?.sort ?? "recent");
   let viewMode = $state("grid"); // 'grid' or 'list'
 
   // Categories with counts
@@ -45,6 +45,7 @@
   function toggleView(mode) {
     viewMode = mode;
   }
+
 </script>
 
 <div class="search-results-container">
@@ -54,16 +55,16 @@
       type="text"
       placeholder="Search..."
       bind:value={searchQuery}
-      on:keydown={handleInputKeydown}
+      onkeydown={handleInputKeydown}
       class="search-input"
     />
-    <select bind:value={selectedCategory} on:change={handleCategoryChange} class="category-dropdown">
+    <select bind:value={selectedCategory} onchange={handleCategoryChange} class="category-dropdown">
       <option value="">All Categories</option>
       {#each categories.categories as category}
         <option value={category.category_id}>{category.category_name}</option>
       {/each}
     </select>
-    <button class="search-btn" on:click={handleSearch}>
+    <button class="search-btn" onclick={handleSearch}>
       <MaterialSymbol name="search" />
     </button>
   </div>
@@ -86,13 +87,13 @@
             <span>Views</span>
             <button
               class="view-button {viewMode === 'grid' ? 'active' : ''}"
-              on:click={() => toggleView("grid")}
+              onclick={() => toggleView("grid")}
             >
               □
             </button>
             <button
               class="view-button {viewMode === 'list' ? 'active' : ''}"
-              on:click={() => toggleView("list")}
+              onclick={() => toggleView("list")}
             >
               ☰
             </button>

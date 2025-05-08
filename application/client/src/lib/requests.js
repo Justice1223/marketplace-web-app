@@ -46,7 +46,7 @@ export function buildQueryParams(paramNames) {
     let queryPart = "";
 
     let v = 0;
-    for (let i =0; i < paramNames.length; i++) {
+    for (let i = 0; i < paramNames.length; i++) {
         if (paramNames[i].v === null) {
             continue;
         }
@@ -62,5 +62,7 @@ export function buildQueryParams(paramNames) {
     if (v != 0) {
         outputString += "?" + queryPart;
     }
+
+    console.log(outputString);
     return outputString;
 }

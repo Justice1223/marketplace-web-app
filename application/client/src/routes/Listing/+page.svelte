@@ -85,11 +85,10 @@ queueMicrotask
       <div class="product-details">
         <div class="price-box">
           <h2>${product.price}</h2>
-          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
-          <button class="offer-btn">Make an Offer</button>
         </div>
 
         <div class="seller-info">
+          <button class="offer-btn">Make an Offer</button>
           <h3>Seller Information</h3>
           <div class="seller-profile">
             <a href="/dashboard" tabindex="0">
@@ -135,6 +134,9 @@ queueMicrotask
               {/each}
             </tbody>
           </table>
+        </div>
+        <div class="contact-seller-end">
+          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
         </div>
       </div>
     </div>
@@ -264,7 +266,7 @@ queueMicrotask
     margin-bottom: 1rem;
   }
 
-  .contact-btn, .offer-btn {
+  .contact-btn {
     width: 100%;
     padding: 0.75rem;
     margin-bottom: 0.5rem;
@@ -274,18 +276,19 @@ queueMicrotask
     font-size: 12pt;
   }
 
-  .contact-btn {
-    background: transparent;
-    color: darkgray;
-    border: 0.1em solid darkgray;
-  }
-
   .contact-btn:hover {
     background: darkgray;
     color: white;
   }
 
   .offer-btn {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border: none;
+    border-radius: 0.1em;
+    cursor: pointer;
+    font-size: 12pt;
     background: goldenrod;
     color: white;
   }
@@ -451,7 +454,7 @@ queueMicrotask
       font-size: 1.3rem;
     }
 
-    .contact-btn, .offer-btn {
+    .contact-btn {
       padding: 0.6rem;
       font-size: 11pt;
     }

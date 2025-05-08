@@ -22,6 +22,7 @@ CORS(app, origins=[
 ])
 
 
+
 @app.route("/api/listing/<int:listing_id>", methods=["GET"])
 def get_listing(listing_id: int):
     connection = None
