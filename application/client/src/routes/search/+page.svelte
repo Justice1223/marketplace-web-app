@@ -7,8 +7,8 @@
   let {data} = $props();
 
   // Search parameters
-  let searchQuery = $state(data.params.q);
-  let sortBy = $state(data.params.sort ?? "recent");
+  let searchQuery = $state(data.params?.q ?? "");
+  let sortBy = $state(data.params?.sort ?? "recent");
   let viewMode = $state("grid"); // 'grid' or 'list'
 
   // Categories with counts
@@ -41,12 +41,6 @@
     viewMode = mode;
   }
 
-  /**
-   * @param {{ target: { value: string; }; }} event
-   */
-  function handleSort(event) {
-    sortBy = event.target.value;
-  }
 
   /**
    * @param {string} category
