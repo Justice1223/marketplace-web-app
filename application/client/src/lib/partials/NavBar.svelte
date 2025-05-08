@@ -1,31 +1,26 @@
 <script>
-    import { onMount } from "svelte";
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
     import logo from "$lib/images/logo.png"
     import PersistentInput from "$lib/components/PersistentInput.svelte";
     import Dropdown from "$lib/components/Dropdown.svelte"; 
     import { goto } from "$app/navigation";
-    import { getCategories } from "$lib/requests";
 
     let loginButton = $state();
     let dropdown = $state();
 
     let searchQuery = $state("");
-    let categories = $state({ categories: [] });
-    let selectedCategory = $state("");
-
-    onMount(async () => {
-      categories = await getCategories();
-    });
 
     async function handleSearch() {
-      let params = [];
-      if (searchQuery.length > 0) params.push(`q=${encodeURIComponent(searchQuery)}`);
-      if (selectedCategory.length > 0) params.push(`c=${encodeURIComponent(selectedCategory)}`);
-      const queryString = params.length ? `?${params.join("&")}` : "";
-      await goto(`/search${queryString}`, { invalidateAll: true, replaceState: true });
-      if (window.location.pathname === "/search") {
-        location.reload();
+      if (searchQuery.length > 0) {
+        await goto(`/search?q=${searchQuery}`, { invalidateAll: true, replaceState: true });
+        if (window.location.pathname === "/search") {
+          location.reload();
+        }
+      } else {
+        await goto("/search", { invalidateAll: true, replaceState: true });
+        if (window.location.pathname === "/search") {
+          location.reload();
+        }
       }
     }
 </script>
@@ -40,13 +35,7 @@
       </div>
       <div class="nav-search-area">
         <PersistentInput bind:value={searchQuery} storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
-        <select bind:value={selectedCategory} class="category-dropdown">
-          <option value="">All Categories</option>
-          {#each categories.categories as category}
-            <!-- category is always an object with category_id and category_name -->
-            <option value={category.category_id}>{category.category_name}</option>
-          {/each}
-        </select>
+        
         <button class="button-golden search-button" onclick={handleSearch}>
             <MaterialSymbol name="search" />
         </button>
@@ -69,14 +58,6 @@
     height: 100%;
   }
 
-  .category-dropdown {
-    padding: 0.7em 1em;
-    font-size: 1em;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    min-width: 180px;
-    margin-left: 0.5em;
-  }
 
   .button-navbar {
     padding: 0 1.5em;
@@ -160,6 +141,7 @@
     background-color: goldenrod;
   }
 
+
   nav {
     background-color: #231161;
     border-bottom: 0.3em solid #140a38;
@@ -211,11 +193,6 @@
 
     .search-button {
       width: 100%;
-    }
-    .category-dropdown {
-      width: 100%;
-      margin-left: 0;
-      margin-top: 0.5em;
     }
   }
 </style>
