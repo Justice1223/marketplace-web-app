@@ -19,3 +19,12 @@ class User(db.Model):
     user_rating_seller = db.Column(db.Numeric(3, 2), server_default=db.FetchedValue())
     start_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
     end_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
+
+
+    def __repr__(self):
+        return f"<User(username:'\{self.username}'\)>"
+        pass
+
+    def __str__(self):
+        return f"<User(username:'\{self.username}'\)>"
+        pass

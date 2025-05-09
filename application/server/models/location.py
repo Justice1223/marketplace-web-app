@@ -8,3 +8,10 @@ class Location(db.Model):
     longitude = db.Column(db.Numeric(20, 10), nullable=False)
     latitude = db.Column(db.Numeric(20, 10), nullable=False)
 
+    def __repr__(self):
+        return f"<Location('\{self.location_name}'\)>"
+        
+
+    def __str__(self):
+        return f"<Location('\{self.location_name}'\)>"
+        

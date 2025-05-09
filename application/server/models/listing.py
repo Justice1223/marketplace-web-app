@@ -34,3 +34,11 @@ class Listing(db.Model):
     pickup_loc = db.relationship('Location', primaryjoin='Listing.pickup_loc_id == Location.location_id', backref='location_listings_0')
     prod = db.relationship('Product', primaryjoin='Listing.prod_id == Product.prod_id', backref='listings')
     seller = db.relationship('User', primaryjoin='Listing.seller_id == User.user_id', backref='listings')
+
+    def __repr__(self):
+        return f"<Listing('\{self.header_text}'\)>"
+        
+
+    def __str__(self):
+        return f"<Listing('\{self.header_text}'\)>"
+        

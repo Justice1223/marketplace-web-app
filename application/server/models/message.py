@@ -13,3 +13,11 @@ class Message(db.Model):
     listing = db.relationship('Listing', primaryjoin='Message.listing_id == Listing.listing_id', backref='messages')
     receiver = db.relationship('User', primaryjoin='Message.receiver_id == User.user_id', backref='user_messages')
     sender = db.relationship('User', primaryjoin='Message.sender_id == User.user_id', backref='user_messages_0')
+
+    def __repr__(self):
+        return f"<Message(username:'\{self.message_text}'\)>"
+        
+
+    def __str__(self):
+        return f"<Message(username:'\{self.message_text}'\)>"
+        

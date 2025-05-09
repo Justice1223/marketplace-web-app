@@ -11,3 +11,11 @@ class Product(db.Model):
     end_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
 
     category = db.relationship('Category', primaryjoin='Product.category_id == Category.category_id', backref='products')
+
+    def __repr__(self):
+        return f"<User(username:'\{self.username}'\)>"
+        pass
+
+    def __str__(self):
+        return f"<User(username:'\{self.username}'\)>"
+        pass

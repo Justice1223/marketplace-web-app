@@ -11,3 +11,10 @@ class Category(db.Model):
     category_attribute = db.Column(db.JSON)
     category_symbol = db.Column(db.String(64), nullable=False, server_default=db.FetchedValue())
 
+    def __repr__(self):
+        return f"<Category('\{self.category_name}'\)>"
+        
+
+    def __str__(self):
+        return f"<Category('\{self.category_name}'\)>"
+        
