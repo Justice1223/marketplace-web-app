@@ -14,6 +14,9 @@
         name: 'Sample Product'
     };
 
+    // Add date field, prefilled with today's date
+    let today = new Date().toISOString().slice(0, 10);
+
     const locations = [
         { id: 'A', name: 'Location A', details: 'Campus Center' },
         { id: 'B', name: 'Location B', details: 'Library' },
@@ -37,6 +40,7 @@
         console.log({
             seller: seller.name,
             product: product.name,
+            date: today,
             location: selectedLocation,
             message
         });
@@ -60,6 +64,11 @@
         <div class="form-group">
             <label for="product">Product:</label>
             <span id="product">{product.name}</span>
+        </div>
+
+        <div class="form-group">
+            <label for="date">Date:</label>
+            <input id="date" type="date" value={today} readonly />
         </div>
 
         <div class="form-group">

@@ -77,7 +77,7 @@
       {#if errorMessage}
         <p class="error">{errorMessage}</p>
       {/if}
-
+      <p class="mandatory-text">All fields are mandatory. Please fill out each field correctly.</p>
       <button type="submit" class="register-button">Create Account</button>
     </form>
 
@@ -182,6 +182,13 @@
     text-align: left;
   }
 
+  .mandatory-text {
+    color: #555;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
   .register-button {
     width: 100%;
     padding: 1rem;
@@ -207,7 +214,6 @@
   }
 
   .login-link a {
-    color: goldenrod;
     text-decoration: none;
     font-weight: 500;
     transition: color 0.2s ease;

@@ -142,14 +142,13 @@
   }
 
   .extra-links a, .signup a {
-    color: #4299e1;
     text-decoration: none;
     font-weight: 500;
     transition: color 0.2s ease;
   }
 
   .extra-links a:hover, .signup a:hover {
-    color: #3182ce;
+    color: goldenrod;
   }
 
   .signup {

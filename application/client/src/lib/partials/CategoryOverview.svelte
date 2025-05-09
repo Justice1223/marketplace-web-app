@@ -1,13 +1,22 @@
 <script>
     import CategoryIcon from "$lib/components/CategoryIcon.svelte";
+  import { getCategories } from "$lib/requests";
+  import { onMount } from "svelte";
+
+    
+    let categories = $state({});
+
+    onMount(async () => {
+        categories = await getCategories();
+    });
 </script>
 
 <div class="category-overview-container">
     <h2>Or, search by <span class="goldenrod">Category</span></h2>
     <div class="categories">
-        <CategoryIcon name="Electronics" symbol="memory"/>
-        <CategoryIcon name="Books" symbol="menu_book"/>
-        <CategoryIcon name="Furniture" symbol="chair"/>
+        {#each categories.categories as category}
+        <CategoryIcon name={category.category_name} symbol={category.category_symbol} />
+        {/each}
     </div>
 </div>
 

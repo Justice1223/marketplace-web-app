@@ -126,4 +126,39 @@
         font-size: 0.8em;
         margin: 0;
     }
+
+    @media (max-width: 768px) {
+        .footer-content {
+            flex-direction: column;
+            gap: 2em;
+            padding: 0 1em;
+        }
+
+        .footer-logo-section {
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .footer-logo-section img {
+            margin: 0 auto 1em;
+        }
+
+        .footer-links {
+            flex-direction: column;
+            gap: 2em;
+        }
+
+        .link-section {
+            text-align: center;
+        }
+
+        .link-section h3 {
+            margin-bottom: 1em;
+        }
+
+        .footer-bottom {
+            margin-top: 2em;
+            padding: 1em;
+        }
+    }
 </style>

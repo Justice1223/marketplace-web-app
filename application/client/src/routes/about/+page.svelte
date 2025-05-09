@@ -1,4 +1,3 @@
-# About Us Page
 <script>
     const teamMembers = [
         {
@@ -91,7 +90,7 @@
     }
 
     .header h1 {
-        color: #4C6EF5;
+        color: var(--primary-color);
         font-size: 2.5rem;
         margin: 0;
         padding-bottom: 0.5rem;
@@ -100,7 +99,7 @@
     .header-underline {
         width: 100px;
         height: 4px;
-        background: #4C6EF5;
+        background: var(--primary-color);
         margin: 1rem auto;
         border-radius: 2px;
     }
@@ -111,7 +110,7 @@
     }
 
     .section-header h2 {
-        color: #4C6EF5;
+        color: var(--primary-color);
         margin: 0;
         padding-bottom: 0.5rem;
     }
@@ -119,7 +118,7 @@
     .section-underline {
         width: 60px;
         height: 3px;
-        background: #4C6EF5;
+        background: var(--primary-color);
         margin-top: 0.5rem;
         border-radius: 2px;
     }
@@ -222,7 +221,7 @@
     }
 
     .member-info h3 {
-        color: #4C6EF5;
+        color: var(--primary-color);
         margin: 0;
         font-size: 1.2rem;
     }

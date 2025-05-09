@@ -66,6 +66,37 @@
                     required
                 />
             </div>
+            <div class="row-fields">
+                <div class="field less-compact-field">
+                    <label for="category">
+                        <MaterialSymbol name="category" />
+                        Category
+                    </label>
+                    <select id="category" bind:value={category} required>
+                        <option value="" disabled selected>Select a category</option>
+                        {#each categories as { value, label, icon }}
+                            <option value={value}>
+                                {label}
+                            </option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="field compact-field">
+                    <label for="price">
+                        <MaterialSymbol name="attach_money" />
+                        Price
+                    </label>
+                    <input
+                        type="number"
+                        id="price"
+                        bind:value={price}
+                        placeholder="0.00"
+                        min="0"
+                        step="0.01"
+                        required
+                    />
+                </div>
+            </div>
 
             <div class="field">
                 <label for="description">
@@ -78,37 +109,6 @@
                     placeholder="Describe your item in detail"
                     required
                 ></textarea>
-            </div>
-
-            <div class="field">
-                <label for="price">
-                    <MaterialSymbol name="attach_money" />
-                    Price
-                </label>
-                <input
-                    type="number"
-                    id="price"
-                    bind:value={price}
-                    placeholder="0.00"
-                    min="0"
-                    step="0.01"
-                    required
-                />
-            </div>
-
-            <div class="field">
-                <label for="category">
-                    <MaterialSymbol name="category" />
-                    Category
-                </label>
-                <select id="category" bind:value={category} required>
-                    <option value="" disabled selected>Select a category</option>
-                    {#each categories as { value, label, icon }}
-                        <option value={value}>
-                            {label}
-                        </option>
-                    {/each}
-                </select>
             </div>
         </div>
 
@@ -166,12 +166,15 @@
         </div>
 
         <div class="form-actions">
-            <button type="button" class="cancel-button" on:click={() => goto("/")}>
-                Cancel
-            </button>
-            <button type="submit" class="submit-button">
-                Create Listing
-            </button>
+            <i>May take up to 24 hours for listing to be approved</i>
+            <div>
+                <button type="button" class="cancel-button" on:click={() => goto("/")}>
+                    Cancel
+                </button>
+                <button type="submit" class="submit-button">
+                    Create Listing
+                </button>
+            </div>
         </div>
     </form>
 </div>
@@ -188,15 +191,16 @@
         text-align: center;
     }
 
+
     .listing-form {
         background: white;
-        padding: 2rem;
+        padding: 2.8em;
         border-radius: 12px;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
     .form-section {
-        margin-bottom: 2rem;
+        margin-bottom: 1.5rem;
     }
 
     .field {
@@ -214,7 +218,6 @@
 
     input, textarea, select {
         width: 100%;
-        padding: 0.75rem;
         border: 1px solid var(--border-color, #ddd);
         border-radius: 6px;
         font-size: 1rem;
@@ -226,11 +229,11 @@
     }
 
     .upload-box {
+        width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        width: 100%;
         height: 200px;
         border: 2px dashed var(--border-color, #ddd);
         border-radius: 8px;
@@ -290,7 +293,7 @@
 
     .form-actions {
         display: flex;
-        justify-content: flex-end;
+        justify-content: space-between;
         gap: 1rem;
         margin-top: 2rem;
     }
@@ -317,5 +320,26 @@
 
     :global(.material-symbols-outlined) {
         font-size: 20px;
+    }
+
+    .row-fields {
+        display: flex;
+        gap: 2rem;
+        align-items: flex-end;
+        margin-bottom: 1.5rem;
+    }
+    .compact-field {
+        flex: 0 0 auto;
+        min-width: 0;
+    }
+    #category {
+        width: 30ch;
+        min-width: 8ch;
+        max-width: 100%;
+    }
+    #price {
+        width: 10ch;
+        min-width: 6ch;
+        max-width: 100%;
     }
 </style>

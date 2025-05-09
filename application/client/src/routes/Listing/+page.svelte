@@ -1,10 +1,8 @@
 <script>
-  import backgroundImg from "$lib/images/home-bg.png";
-  import QuickSearch from "$lib/partials/QuickSearch.svelte";
-  import PopularCategories from "$lib/partials/PopularCategories.svelte";
-  import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
+
+  import placeholder from "$lib/images/placeholder.jpg";
 
   // Get product name from URL parameter
   $: productName = $page.url.searchParams.get('name') || "Macbook Computer";
@@ -87,14 +85,22 @@ queueMicrotask
       <div class="product-details">
         <div class="price-box">
           <h2>${product.price}</h2>
-          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
-          <button class="offer-btn">Make an Offer</button>
         </div>
 
         <div class="seller-info">
+          <button class="offer-btn">Make an Offer</button>
           <h3>Seller Information</h3>
+          <div class="seller-profile">
+            <a href="/dashboard" tabindex="0">
+              <img src={placeholder} alt="Seller Profile" class="seller-avatar" />
+            </a>
+            <div class="seller-meta">
+              <a href="/dashboard" class="seller-name" tabindex="0">{product.seller}</a>
+              <span class="seller-listings">Total Listings: 12</span>
+            </div>
+          </div>
           <p>Member Since Jun 27, 2023</p>
-          <a href="/seller-ads">See all listings</a>
+          <a href="/search">See all listings</a>
         </div>
 
         <div class="safety-tips">
@@ -110,12 +116,6 @@ queueMicrotask
 
     <!-- Product Tabs -->
     <div class="product-tabs">
-      <div class="tabs-header">
-        <button class="tab-btn active">Product Details</button>
-        <button class="tab-btn">Specifications</button>
-        <button class="tab-btn">Reviews</button>
-      </div>
-
       <div class="tab-content">
         <div class="product-description">
           <h3>Product Description</h3>
@@ -135,6 +135,9 @@ queueMicrotask
             </tbody>
           </table>
         </div>
+        <div class="contact-seller-end">
+          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
+        </div>
       </div>
     </div>
   </div>
@@ -153,12 +156,14 @@ queueMicrotask
   }
 
   .product-header {
-    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
     text-align: center;
+    border-bottom: 1px solid #ddd;
   }
 
   .product-title {
-    font-size: 3.5rem;
+    font-size: 2.5rem;
     font-weight: 600;
     color: #333;
     margin-bottom: 1rem;
@@ -261,7 +266,7 @@ queueMicrotask
     margin-bottom: 1rem;
   }
 
-  .contact-btn, .offer-btn {
+  .contact-btn {
     width: 100%;
     padding: 0.75rem;
     margin-bottom: 0.5rem;
@@ -271,18 +276,19 @@ queueMicrotask
     font-size: 12pt;
   }
 
-  .contact-btn {
-    background: transparent;
-    color: darkgray;
-    border: 0.1em solid darkgray;
-  }
-
   .contact-btn:hover {
     background: darkgray;
     color: white;
   }
 
   .offer-btn {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border: none;
+    border-radius: 0.1em;
+    cursor: pointer;
+    font-size: 12pt;
     background: goldenrod;
     color: white;
   }
@@ -320,26 +326,6 @@ queueMicrotask
     padding: 1.5rem;
   }
 
-  .tabs-header {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid #dee2e6;
-  }
-
-  .tab-btn {
-    padding: 0.75rem 1.5rem;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: #666;
-  }
-
-  .tab-btn.active {
-    color: #007bff;
-    border-bottom: 2px solid #007bff;
-  }
-
   .specifications table {
     width: 100%;
     border-collapse: collapse;
@@ -353,5 +339,124 @@ queueMicrotask
   .specifications td:first-child {
     font-weight: bold;
     width: 40%;
+  }
+
+  .seller-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .seller-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid #eee;
+    transition: border 0.2s;
+  }
+  .seller-avatar:focus, .seller-avatar:hover {
+    border: 2px solid #007bff;
+  }
+  .seller-meta {
+    display: flex;
+    flex-direction: column;
+  }
+  .seller-name {
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+    outline: none;
+  }
+  .seller-name:focus, .seller-name:hover {
+    color: #007bff;
+    text-decoration: underline;
+  }
+  .seller-listings {
+    color: #888;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 768px) {
+    .product-content {
+      grid-template-columns: 1fr;
+    }
+
+    .product-header {
+      padding: 1rem;
+    }
+
+    .product-title {
+      font-size: 1.8rem;
+    }
+
+    .list-inline {
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .main-image img {
+      max-height: 300px;
+      object-fit: contain;
+    }
+
+    .thumbnail-strip {
+      justify-content: center;
+    }
+
+    .thumbnail-btn img {
+      width: 60px;
+      height: 60px;
+    }
+
+    .product-details {
+      padding: 1rem;
+    }
+
+    .price-box h2 {
+      font-size: 1.5rem;
+    }
+
+    .seller-profile {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .specifications table {
+      font-size: 0.9rem;
+    }
+
+    .specifications td {
+      padding: 0.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .product-title {
+      font-size: 1.5rem;
+    }
+
+    .main-image img {
+      max-height: 250px;
+    }
+
+    .thumbnail-btn img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .price-box h2 {
+      font-size: 1.3rem;
+    }
+
+    .contact-btn {
+      padding: 0.6rem;
+      font-size: 11pt;
+    }
   }
 </style>
