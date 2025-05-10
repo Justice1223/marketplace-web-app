@@ -7,9 +7,8 @@ Description: Log in and registration authentication handled
 # Import necessary modules from Flask and other libraries
 from flask import Flask, request, jsonify
 from auth import auth_bp
-from models import db
 from models import User
-
+from extensions import db
 # Initialize Flask app
 app = Flask(__name__)
 

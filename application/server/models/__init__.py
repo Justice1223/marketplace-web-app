@@ -1,8 +1,8 @@
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
+from extensions import db
 
-db = SQLAlchemy()
 class User(db.Model):
     __tablename__ = 'User'
     __table_args__ = (
