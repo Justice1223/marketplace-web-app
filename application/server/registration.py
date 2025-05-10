@@ -8,7 +8,7 @@ Description: Log in and registration authentication handled
 from flask import Flask, request, jsonify
 from auth import auth_bp
 from models import User
-from extensions import db
+from extensions import db, jwt
 # Initialize Flask app
 app = Flask(__name__)
 
@@ -19,6 +19,9 @@ app.config.from_object(config_by_name[config_name])
 
 # Initialise db
 db.init_app(app)
+
+# Initialise jwt
+jwt.init_app(app)
 
 # Initialise blueprint
 # app.register_blueprint(auth_bp,url_prefix='/auth')
@@ -45,6 +48,10 @@ def login():
 
     # Print info (change later)
     print(f"Login Email: {email}, Password: {password}")
+
+
+
+    
     return jsonify({"message": "Login successful"}), 200
 
 
@@ -57,12 +64,17 @@ def register():
     # Validate the required fields are in the request
     if "email" not in data:
         return jsonify({"invalid-element": "email required"}), 400
-    if "password" not in data:
+    if "password" not in data: 
         return jsonify({"invalid-element": "password required"}), 400
     if "retyped-password" not in data:
         return jsonify({"invalid-element": "retyped password required"}), 400
     if "terms-accepted" not in data:
         return jsonify({"invalid-element": "terms accepted required"}), 400
+    
+    if "hint" not in data:
+        data_hint = None
+    else :
+        data_hint = data["hint"]
 
     data_email = data["email"]
     data_password = data["password"]
@@ -86,10 +98,8 @@ def register():
     # Print
     print(f"Registration attempt for {data_email}, Terms Accepted: {data_terms_accepted}")
 
-    # Below code checks if the user already exists 
-    # TODO: Notify team that User table does not insert any records for unregistered users, s
-    # below code assumes only registered users exist while validating existing users. In case we need
-    # complex session maintainence for unregistered user, we will update below logic.
+    # Below code checks if the user already exists
+
     user = User.get_user_by_email(email = data_email)
     if user is not None:
         return jsonify({"error": "User already exists! Please sign in instead"}), 409
@@ -102,7 +112,7 @@ def register():
         registration_flag = "Y"
     )
 
-    new_user.set_password(password = data_password)
+    new_user.set_password(password = data_password, hint=data_hint)
     new_user.save()
 
     return jsonify({"message": "Registration successful"}), 201
