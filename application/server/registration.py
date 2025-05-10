@@ -1,7 +1,7 @@
 """
 File Name: registration.py
 Creator: Zari Haidarian
-Authors: Zari Haidarian, Nipun Taneja
+Authors: Zari Haidarian, Nipun Tanejaref
 Description: Log in and registration authentication handled
 """
 # Import necessary modules from Flask and other libraries
