@@ -3,19 +3,19 @@ from dotenv import load_dotenv
 
 load_dotenv('.env')
 class Config:  
-    SECRET_KEY = os.getenv('SECRET_KEY')
-    DEBUG = False
+    FLASK_SECRET_KEY = os.getenv('SECRET_KEY')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    FLASK_JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY')
     
 
 class DevelopmentConfig(Config):
-    DEBUG = True
+    FLASK_DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.getenv('SQLALCHEMY_DATABASE_URI')
     FLASK_SQLALCHEMY_ECHO = True
 
 class ProductionConfig(Config):
-    DEBUG = False
     SQLALCHEMY_DATABASE_URI = os.getenv('SQLALCHEMY_DATABASE_URI')
+    FLASK_DEBUG = False
 
 config_by_name = dict(
     development=DevelopmentConfig,
