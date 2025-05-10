@@ -1,20 +1,21 @@
 import os 
+from dotenv import load_dotenv
 
-basedir = os.path.abspath(os.path.dirname(__file__))
-
-class Config:
-    SECRET_KEY = os.getenv('SECRET_KEY', '22d90e0a1451abff75241cf05537c8fa')
+load_dotenv('.env')
+class Config:  
+    SECRET_KEY = os.getenv('SECRET_KEY')
     DEBUG = False
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
 
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.getenv('mysql://project:P00l#!NFO0!All@spxcsci.com:3306/648_database')
-
+    SQLALCHEMY_DATABASE_URI = os.getenv('SQLALCHEMY_DATABASE_URI')
+    FLASK_SQLALCHEMY_ECHO = True
 
 class ProductionConfig(Config):
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.getenv('mysql://user:password123@localhost:3306/mydatabase')
+    SQLALCHEMY_DATABASE_URI = os.getenv('SQLALCHEMY_DATABASE_URI')
 
 config_by_name = dict(
     development=DevelopmentConfig,
