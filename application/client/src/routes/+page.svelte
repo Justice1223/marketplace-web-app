@@ -5,6 +5,8 @@
   import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
   import CategoryOverview from "$lib/partials/CategoryOverview.svelte";
   import ListingIcon from "$lib/components/ListingIcon.svelte";
+
+  console.log(import.meta.env);
 </script>
 
 <div>
