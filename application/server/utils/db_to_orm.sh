@@ -1,0 +1,1 @@
+flask-sqlacodegen --flask mysql://project:P00l#!NFO0!All@spxcsci.com:3306/648_database
