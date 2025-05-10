@@ -1,11 +1,28 @@
 """
 File Name: registration.py
 Creator: Zari Haidarian
+Authors: Zari Haidarian, Nipun Taneja
 Description: Log in and registration authentication handled
 """
 # Import necessary modules from Flask and other libraries
 from flask import Flask, request, jsonify
+from auth import auth_bp
+from models import db
+from models import User
+
+# Initialize Flask app
 app = Flask(__name__)
+
+# TODO: create seperat __init__ for app initialisation
+from config import config_by_name
+config_name = "default"
+app.config.from_object(config_by_name[config_name])
+
+# Initialise db
+db.init_app(app)
+
+# Initialise blueprint
+# app.register_blueprint(auth_bp,url_prefix='/auth')
 
 
 # Login route
@@ -48,29 +65,48 @@ def register():
     if "terms-accepted" not in data:
         return jsonify({"invalid-element": "terms accepted required"}), 400
 
-    email = data["email"]
-    password = data["password"]
-    retyped_password = data["retyped-password"]
-    terms_accepted = data["terms-accepted"]
+    data_email = data["email"]
+    data_password = data["password"]
+    data_retyped_password = data["retyped-password"]
+    data_terms_accepted = data["terms-accepted"]
 
     # Make sure email and password format is valid
-    if "sfsu.edu" not in email:
+    if "sfsu.edu" not in data_email:
         return jsonify({"invalid-element": "email"}), 400
-    if len(password) < 8:
+    if len(data_password) < 8:
         return jsonify({"invalid-element": "password"}), 400
 
     #  Make sure that retyped password matches
-    if password != retyped_password:
+    if data_password != data_retyped_password:
         return jsonify({"invalid-element": "retyped-password"}), 400
 
     # Validate terms accepted
-    if not terms_accepted:
+    if not data_terms_accepted:
         return jsonify({"invalid-element": "terms-accepted"}), 400
 
     # Print
-    print(f"Registration attempt for {email}, Password: {password}, Terms Accepted: {terms_accepted}")
+    print(f"Registration attempt for {data_email}, Terms Accepted: {data_terms_accepted}")
 
-    return jsonify({"message": "Registration successful"}), 200
+    # Below code checks if the user already exists 
+    # TODO: Notify team that User table does not insert any records for unregistered users, s
+    # below code assumes only registered users exist while validating existing users. In case we need
+    # complex session maintainence for unregistered user, we will update below logic.
+    user = User.get_user_by_email(email = data_email)
+    if user is not None:
+        return jsonify({"error": "User already exists! Please sign in instead"}), 409
+
+    # Adding new user creds
+    new_user = User(
+        username = data_email.replace("@sfsu.edu",""),
+        email = data_email,
+        first_name = data_email.replace("@sfsu.edu",""),
+        registration_flag = "Y"
+    )
+
+    new_user.set_password(password = data_password)
+    new_user.save()
+
+    return jsonify({"message": "Registration successful"}), 201
 
 
 if __name__ == '__main__':
