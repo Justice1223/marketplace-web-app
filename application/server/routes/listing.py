@@ -10,6 +10,7 @@ def get_listing(id: int):
     return jsonify(db.session.get_one(Listing, id).to_dict()), 200
 
 # CREATE
+# NOTE: Will require AUTH
 @api_bp.post("/listing")
 def create_listing():
     print(request.form)
@@ -17,5 +18,7 @@ def create_listing():
     return make_response("Nope"), 200
 
 # UPDATE
+# NOTE: Will require AUTH
 
 # DELETE
+# NOTE: Will require AUTH
