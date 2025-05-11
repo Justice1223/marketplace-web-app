@@ -1,4 +1,4 @@
-from flask import jsonify, request, make_response
+from flask import jsonify, make_response
 from . import api_bp
 
 from ..models import Listing
@@ -11,10 +11,10 @@ def get_listing(id: int):
 
 # CREATE
 # NOTE: Will require AUTH
+# OTHER NOTE: Would not recommend testing anything other than Reading routes
+# with production DB
 @api_bp.post("/listing")
 def create_listing():
-    print(request.form)
-    print(request.files)
     return make_response("Nope"), 200
 
 # UPDATE
