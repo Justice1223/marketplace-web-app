@@ -1,4 +1,4 @@
-from models import db
+from .database import db
 
 class Cred(db.Model):
     __tablename__ = 'Creds'
