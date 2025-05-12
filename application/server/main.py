@@ -1,6 +1,7 @@
 # Ignore this file
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf import CSRFProtect
 
 # import subpackages of our application
 from . import config

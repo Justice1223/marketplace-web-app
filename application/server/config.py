@@ -6,6 +6,16 @@ from sqlalchemy import URL
 import os 
 from dotenv import dotenv_values
 
+def setup_extension_config(main_app: Flask):
+    """
+    Defines exentsion-specific configuration values
+    for the main flask APP
+    """
+
+    # Since our frontend is decoupled from flask,
+    # we need to manually handle CSRF validation
+    main_app.config["WTF_CSRF_ENABLED"] = False
+
 # Combines the DB info into a single URI
 def setup_db_config(main_app: Flask):
     db_uri = URL.create(   

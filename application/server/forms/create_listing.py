@@ -1,8 +1,13 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed
-from wtforms import FileField, FloatField, SelectField, StringField, TextAreaField, ValidationError, validators
+from wtforms import FileField, FloatField, StringField, TextAreaField, ValidationError, validators
+from wtforms_sqlalchemy.fields import QuerySelectField
 
-from ..models import db, Category
+from ..models import Category
+
+
+def category_options_factory():
+    return Category.query.all()
 
 class CreateListingForm(FlaskForm):
     prod_name = StringField("name", validators=[
@@ -10,9 +15,9 @@ class CreateListingForm(FlaskForm):
         validators.length(4, 100)
     ])
 
-    category_id = SelectField("category", validators=[
+    category_id = QuerySelectField("category", validators=[
         validators.input_required(),
-    ])
+    ], query_factory=category_options_factory)
 
     selling_price = FloatField("price", validators=[
         validators.input_required(),
@@ -30,9 +35,3 @@ class CreateListingForm(FlaskForm):
     prod_images = FileField("images", validators=[
         FileAllowed(["jpg", "png", "svg"]),
     ])
-
-    def validate_category_id(form, field):
-        try:
-            db.session.get_one(Category, field.data)
-        except:
-            raise ValidationError("Invalid category id")

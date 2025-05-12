@@ -10,3 +10,12 @@ def list_response(query_result, exclude: set[str] = set()):
 
 def single_response(query_result, exclude: set[str] = set()):
     return jsonify(to_dict(query_result, exclude)), 200
+
+def form_errors_response(item):
+    return jsonify({"errors": item.errors}), 400
+
+def redirect_response(route):
+    return jsonify({"goto": route}), 200
+
+def save_image(image_data):
+    print("Totally saving image data!")
