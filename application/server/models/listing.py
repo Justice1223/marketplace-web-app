@@ -1,4 +1,4 @@
-from models import db
+from .database import db
 
 class Listing(db.Model):
     __tablename__ = 'Listing'
@@ -41,4 +41,6 @@ class Listing(db.Model):
 
     def __str__(self):
         return f"<Listing('\{self.header_text}'\)>"
-        
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
