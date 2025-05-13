@@ -1,5 +1,6 @@
 
 from . import api_bp
+from flask import make_response
 """
 Crud routes for messaging
 - GET message by ID
@@ -21,11 +22,11 @@ def message_by_id(id: int):
     response.
 
     """
-    pass
+    return make_response("Some data"), 200
 
 @api_bp.post("/message")
 def add_new_message():
-    """ creates a new message using the provided form data and adds it to the database after performing validation
+    """ creates a new message using the prsvided form data and adds it to the database after performing validation
 
     This is a basic POST route that should create and add a new instance of a message to the dababase,
     provided that validation succeeds (i.e the request's form data is valid)
