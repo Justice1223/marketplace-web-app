@@ -16,11 +16,11 @@ export async function load({url}) {
         return {results: {}};
     }
 
-    console.log("EEEEE");
     const resultsJson = await result.json();
+    console.log(resultsJson)
     return {
-        results: resultsJson.results, 
-        count: resultsJson.count, 
+        results: resultsJson, 
+        count: resultsJson.length, 
         params: {
             q: q,
             c: c,
