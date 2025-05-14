@@ -14,7 +14,7 @@ async function fetchOrDefault(route, def, error = false) {
             return await result.json();
         }
     } catch (e) {
-        console.error(e);
+        console.error(`Fetch Failed: ${e}`);
         return def;
     }
 
@@ -34,6 +34,16 @@ export async function getCategories() {
     return {
         categories: categoriesJson
     };
+}
+
+export async function getCategory(id) {
+    const category = await fetchOrDefault(`/api/categories/${id}`, {
+        category_id: 0,
+        category_name: "No Category",
+        category_symbol: "help"
+    }, false);
+
+    return category;
 }
 
 export async function getListing(id) {

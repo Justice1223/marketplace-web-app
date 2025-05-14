@@ -8,7 +8,7 @@
   let { id = -1 } = $props();
 
   function navigateToProduct() {
-    goto(`/listing`);
+    goto(`/listing/${id}`);
   }
 
   let listingInfo = $state({});
