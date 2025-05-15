@@ -29,11 +29,14 @@ class Listing(db.Model):
     listing_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
     start_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
     end_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
+    category_id = db.Column(db.ForeignKey('Category.category_id', ondelete='RESTRICT'), index=True)
+    prod_name = db.Column(db.String(100))
 
     delivery_loc = db.relationship('Location', primaryjoin='Listing.delivery_loc_id == Location.location_id', backref='location_listings')
     pickup_loc = db.relationship('Location', primaryjoin='Listing.pickup_loc_id == Location.location_id', backref='location_listings_0')
     prod = db.relationship('Product', primaryjoin='Listing.prod_id == Product.prod_id', backref='listings')
     seller = db.relationship('User', primaryjoin='Listing.seller_id == User.user_id', backref='listings')
+    category = db.relationship('Category', primaryjoin='Listing.category_id == Category.category_id', backref='listings')
 
     def __repr__(self):
         return f"<Listing('\{self.header_text}'\)>"

@@ -3,7 +3,7 @@ from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
 from flask_jwt_extended import JWTManager
-
+from flask_cors import CORS
 # import subpackages of our application
 from . import config
 from . import routes
@@ -94,6 +94,13 @@ def main():
     """
 
     main_app = Flask(__name__)
+
+    cors = CORS(main_app, origins=[
+        "http://localhost:5173", # Dev server
+        "http://localhost:3000", # Production server (node server.js)
+        "http://localhost:4173", # Production preview (npm run preview)
+        "https://ralgazi.com"    # Live site url
+    ])
     
     config.configure_app(main_app)
 

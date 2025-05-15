@@ -30,6 +30,7 @@
     if (selectedCategory?.length) params.append('c', selectedCategory);
     const queryString = params.toString();
     const url = queryString ? `/search?${queryString}` : '/search';
+    alert(`Going to URL: ${url}`);
     window.location.href = url;
   }
 
@@ -50,25 +51,6 @@
 
 <div class="search-results-container">
   <!-- Top search and category bar -->
-  <div class="search-bar-row">
-    <input
-      type="text"
-      placeholder="Search..."
-      bind:value={searchQuery}
-      onkeydown={handleInputKeydown}
-      class="search-input"
-    />
-    <select bind:value={selectedCategory} onchange={handleCategoryChange} class="category-dropdown">
-      <option value="">All Categories</option>
-      {#each categories.categories as category}
-        <option value={category.category_id}>{category.category_name}</option>
-      {/each}
-    </select>
-    <button class="search-btn" onclick={handleSearch}>
-      <MaterialSymbol name="search" />
-    </button>
-  </div>
-
   <!-- Results Content -->
   <div class="results-content no-sidebar">
     <main class="results-area">

@@ -1,5 +1,7 @@
 .env
 !.env.example
+env
+venv
 ploob.py
 
 __pycache__

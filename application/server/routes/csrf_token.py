@@ -5,8 +5,8 @@ from . import api_bp
 
 @api_bp.after_request
 def set_csrf_cookie(response):
-    print("Dumping a CSRF cookie thing")
-    if not request.cookies.get('csrf_token'):
+    if not request.cookies.get('csrf_token'):   
+        print("Dumping a CSRF cookie thing")
         response.set_cookie(
             'csrf-token',
             generate_csrf(),
