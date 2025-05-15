@@ -76,3 +76,11 @@ export function buildQueryParams(paramNames) {
     console.log(outputString);
     return outputString;
 }
+
+export async function getLocation(id) {
+    return await fetchOrDefault(`/api/location/${id}`, {});
+}
+
+export async function getUserPublic(id) {
+    return await fetchOrDefault(`/api/user/${id}`, {});
+}
