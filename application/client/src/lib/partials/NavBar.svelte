@@ -12,7 +12,7 @@
 
     let searchQuery = $state("");
     let categories = $state({ categories: [] });
-    let selectedCategory = $state("");
+    let selectedCategory = $state(-1);
 
     onMount(async () => {
       categories = await getCategories();
@@ -21,7 +21,7 @@
     async function handleSearch() {
       let params = [];
       if (searchQuery.length > 0) params.push(`q=${encodeURIComponent(searchQuery)}`);
-      if (selectedCategory.length > 0) params.push(`c=${encodeURIComponent(selectedCategory)}`);
+      if (selectedCategory > 0) params.push(`c=${encodeURIComponent(selectedCategory)}`);
       const queryString = params.length ? `?${params.join("&")}` : "";
       await goto(`/search${queryString}`, { invalidateAll: true, replaceState: true });
       if (window.location.pathname === "/search") {
@@ -41,7 +41,7 @@
       <div class="nav-search-area">
         <PersistentInput bind:value={searchQuery} storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
         <select bind:value={selectedCategory} class="category-dropdown">
-          <option value="">All Categories</option>
+          <option value={-1}>All Categories</option>
           {#each categories.categories as category}
             <!-- category is always an object with category_id and category_name -->
             <option value={category.category_id}>{category.category_name}</option>

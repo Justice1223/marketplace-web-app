@@ -3,14 +3,17 @@
     import {image_base} from "$lib/origin.js"
     import placeholder from "$lib/images/placeholder.jpg";
     import { onMount } from "svelte";
-    import { getCategory } from "$lib/requests.js";
+    import { getCategory, getUserPublic, getLocation } from "$lib/requests.js";
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
 
   const {data} = $props();
 
   const listing = $derived(data.listing);
 
+
+  let user = $state({});
   let category = $state({});
+  let location = $state({});
 
   // Image carousel state
   let currentSlide = 0;
@@ -28,6 +31,8 @@
 
   onMount(async () => {
     category = await getCategory(listing.category_id);
+    user = await getUserPublic(listing.seller_id);
+    location = await getLocation(listing.pickup_loc_id);
   });
 </script>
 
@@ -38,12 +43,12 @@
       <h1 class="product-title">{listing.prod_name}</h1>
       <div class="product-meta">
         <ul class="list-inline">
-          <li class="fa">Posted By: <a href="/user-profile">Somebody</a></li>
-          <li class="fa">Category: <a href="/category" class="category-overview">
-                        <MaterialSymbol name={category.category_symbol}  />
+          <li class="fa">Posted By: <a href="/dashboard/{user.user_id}">{user.username}</a></li>
+          <li class="fa">Category: <a href="/search?c={category.category_id}" class="category-overview">
+                        <MaterialSymbol --color="var(--primary-color)" name={category.category_symbol}  />
                         <span>{category.category_name}</span>
                     </a></li>
-          <li class="fa">Location: <a href="/location">Unspecified</a></li>
+          <li class="fa">Location: <span>{location.location_name}</span></li>
         </ul>
       </div>
     </div>
@@ -155,6 +160,10 @@
   .product-page {
     padding: 2rem 0;
     background: #f8f9fa;
+  }
+
+  .fa > span, .fa > a {
+      color: var(--primary-color);
   }
 
   .container {

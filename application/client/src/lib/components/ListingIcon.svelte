@@ -4,7 +4,7 @@
   import { goto } from "$app/navigation";
   import { image_base } from "$lib/origin";
   import { onMount } from "svelte";
-  import { getListing } from "$lib/requests.js"
+  import { getListing, getCategory } from "$lib/requests.js"
   let { id = -1 } = $props();
 
   function navigateToProduct() {
@@ -14,25 +14,12 @@
   let listingInfo = $state({});
 
   let imageIcon = $derived(listingInfo.prod_images ? `${image_base}/${listingInfo.prod_images}` : placeholder);
-  let category = $derived.by(() => {
-    if (!listingInfo.category_name) {
-      return {
-        name: "none",
-        symbol: "help",
-        id: -1
-      };
-    }
-
-    return {
-      name: listingInfo.category_name,
-      symbol: listingInfo.category_symbol,
-      id: listingInfo.category_id
-    };
-  });
+  let category = $state({});
 
   onMount(async () => {
     if (id !== -1) {
       listingInfo = await getListing(id);
+      category = await getCategory(listingInfo.category_id);
     }
   });
 </script>
@@ -41,7 +28,7 @@
   <img src={imageIcon} alt="Placeholder" />
   <h5>{listingInfo.prod_name ?? "unknown"}</h5>
   <ul class="attributes-info-top">
-    <li><MaterialSymbol --color="darkgray" name={category.symbol} /><span>{category.name}</span></li>
+    <li><MaterialSymbol --color="darkgray" name={category.category_symbol} /><span>{category.category_name}</span></li>
     <li><span>Price: $ {listingInfo.selling_price ?? "invaluable"}</span></li>
     <li><MaterialSymbol --color="darkgrey" name="star" /><span>Open to Barter</span></li>
   </ul>
