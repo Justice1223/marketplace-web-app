@@ -1,4 +1,7 @@
 from .database import db
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime
+
 
 class User(db.Model):
     __tablename__ = 'User'
@@ -22,9 +25,27 @@ class User(db.Model):
 
 
     def __repr__(self):
-        return f"<User(username:'\{self.username}'\)>"
-        pass
+        return f"<User(username:{self.username}>"
 
     def __str__(self):
-        return f"<User(username:'\{self.username}'\)>"
-        pass
+        return f"<User(username:{self.username}>"
+
+    def set_password(self, password):
+        self.password = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password, password)
+
+    @classmethod
+    def get_user_by_email(cls, email):
+        return cls.query.filter_by(email=email).first()
+
+    def save(self):
+        db.session.add(self)
+        db.session.commit()
+
+    def delete(self):
+        db.session.delete(self)
+        db.session.commit()
+
+
