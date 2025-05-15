@@ -31,7 +31,6 @@ def check_health():
 
 def setup_routes(main_app: Flask):
     """ Setup function for the the views package
-
     All this does is register our views blueprint to the main application
     """
 

@@ -1,5 +1,4 @@
 
-
 # Module exports done to provide source file ellision
 from flask import Flask
 from mysql.connector import OperationalError
@@ -13,6 +12,7 @@ from .cred import Cred
 from .location import Location
 from .message import Message
 from .product import Product
+from .tokenblocklist import TokenBlocklist
 from .database import db
 
 def test_db_connection(main_app: Flask):
