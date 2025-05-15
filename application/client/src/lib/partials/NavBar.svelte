@@ -5,8 +5,9 @@
     import PersistentInput from "$lib/components/PersistentInput.svelte";
     import Dropdown from "$lib/components/Dropdown.svelte"; 
     import { goto } from "$app/navigation";
-    import { getCategories } from "$lib/requests";
+    import { getCategories, whoami } from "$lib/requests";
 
+    import Cookies from 'js-cookie'
     let loginButton = $state();
     let dropdown = $state();
 
@@ -14,8 +15,13 @@
     let categories = $state({ categories: [] });
     let selectedCategory = $state(-1);
 
+    let user = $state({user_details: null});
+
+    $inspect(user);
     onMount(async () => {
+      const csrfToken = Cookies.get("csrf_access_token");
       categories = await getCategories();
+      user = await whoami(csrfToken);
     });
 
     async function handleSearch() {
@@ -53,7 +59,14 @@
       </div>
     </li>
     <li>
+        <a href="/about">About</a>
+    </li>
+    <li>
+      {#if user.user_details === null}
       <a bind:this={loginButton} href="/login" class="button-navbar button-transparent" >Login</a>
+      {:else}
+       <a bind:this={loginButton} href={`/dashboard/${user.user_details.user_id}`} class="button-navbar button-transparent" >Dashboard</a>
+      {/if}
         <a href="/listing/create" class="button-navbar button-golden">
           <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>

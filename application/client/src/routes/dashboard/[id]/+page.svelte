@@ -1,46 +1,43 @@
 <script>
   import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
   import { onMount } from "svelte";
+  import placeholder from "$lib/images/placeholder.jpg"
 
-  let userProfile = {
-    name: "Samanta Doe",
-    joinedDate: "February 06, 2017",
-    avatar: "/image/placeholder.jpg",
-  };
+  import { goto } from "$app/navigation";
 
-  let listings = [
-    {
-      title: "Macbook Pro 15inch",
-      image: "/image/placeholder.jpg",
-      postedOn: "Jun 27, 2017",
-      status: "Available",
-      location: "Manzanita, SFSU",
-      category: "Laptops",
-    },
-    {
-      title: "Study Table Combo",
-      image: "/image/placeholder.jpg",
-      postedOn: "Feb 12, 2017",
-      status: "Sold",
-      location: "J Paul Leonard Library, SFSU",
-      category: "Laptops",
-    },
-  ];
+  import {logout, getUserPublic} from "$lib/requests.js"
+  import Cookies from 'js-cookie'
+  import {whoami, fetchOrDefault} from "$lib/requests.js"
 
-  let messages = [
-    {
-      sender: "John Smith",
-      content: "Is the Macbook Pro still available?",
-      timestamp: "1/27/2025",
-      listing: "Macbook Pro 15inch"
-    },
-    {
-      sender: "Sarah Johnson",
-      content: "I'm interested in the Study Table Combo",
-      timestamp: "3/4/2025",
-      listing: "Study Table Combo"
+  let data = $state({});
+
+  let listings = $state([]);
+
+  let messages = $state([]);
+
+  onMount(async () => {
+      const csrfToken = Cookies.get("csrf_access_token");
+      const user = await whoami(csrfToken);
+
+      if (!user.user_details) {
+          goto("/login");
+      }
+
+      data = await getUserPublic(user.user_details.user_id);
+      listings = await fetchOrDefault(`/api/listing/user/${user.user_details.user_id}`, []);
+      messages = await fetchOrDefault(`/api/message/user/${user.user_details.user_id}`, []);
+  });
+
+  async function handleLogout() {
+    const logoutSuccess = await logout(null);
+
+    if (logoutSuccess.ok) {
+        location.reload();
+    } else {
+          console.log(await logoutSuccess.json());
+          alert("error logging out");
     }
-  ];
+  }
 </script>
 
 <div class="dashboard-container">
@@ -48,12 +45,12 @@
   <div class="profile-section">
     <div class="profile-card">
       <img
-        src={userProfile.avatar}
-        alt={userProfile.name}
+        src={data?.profile_avatar ?? placeholder}
+        alt={data?.username || "Unknown"}
         class="profile-avatar"
       />
-      <h2>{userProfile.name}</h2>
-      <p>Joined {userProfile.joinedDate}</p>
+      <h2>{data?.username || "Unknown"}</h2>
+      <p>Joined {data?.registration_date || "Unknown"}</p>
       <button class="edit-profile-btn">Edit Profile</button>
     </div>
 
@@ -62,7 +59,7 @@
       <button class="nav-item active">
         Account Actions
       </button>
-      <button class="nav-item">
+      <button class="nav-item" onclick={handleLogout}>
         <span class="icon"><MaterialSymbol name="logout" /></span>
         Logout
       </button>
@@ -79,6 +76,9 @@
     <div class="messages-box">
       <h2>Recent Messages</h2>
       <div class="messages-list">
+      {#if listings.length === 0}
+        <h3>No outstanding messages...</h3>
+      {/if}
         {#each messages as message}
           <div class="message-item">
             <div class="message-header">
@@ -100,6 +100,9 @@
         <div class="col">CATEGORY</div>
         <div class="col">ACTION</div>
       </div>
+      {#if listings.length === 0}
+        <h3>No listings posted yet...</h3>
+      {/if}
       {#each listings as listing}
         <div class="table-row">
           <a href="/listing" class="col">

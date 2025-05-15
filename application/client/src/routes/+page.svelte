@@ -25,9 +25,9 @@
   <div class="recent-listings-container">
     <h2>Recent Listings</h2>
     <div class="recent-items-container">
-      <ListingIcon id={101} />
-      <ListingIcon id={102} />
-      <ListingIcon id={103} />
+      <ListingIcon id={31} />
+      <ListingIcon id={32} />
+      <ListingIcon id={33} />
     </div>
   </div>
   <FeaturedListings />
