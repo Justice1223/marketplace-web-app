@@ -1,6 +1,9 @@
 
 from . import api_bp
-from flask import make_response
+from ..models import Message
+
+from ..utils import single_response, list_response
+
 """
 Crud routes for messaging
 - GET message by ID
@@ -22,7 +25,7 @@ def message_by_id(id: int):
     response.
 
     """
-    return make_response("Some data"), 200
+    return single_response(Message.query.get(id))
 
 @api_bp.post("/message")
 def add_new_message():
@@ -32,3 +35,10 @@ def add_new_message():
     provided that validation succeeds (i.e the request's form data is valid)
     """
     pass
+
+
+@api_bp.get("/message/user/<int:id>")
+def messages_for_user(id: int):
+    return list_response(Message.query.filter(Message.receiver_id == id))
+
+

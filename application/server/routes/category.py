@@ -1,8 +1,10 @@
 
 from . import api_bp
 
-from ..models import Category, db
+from ..models import Category 
 from ..utils import list_response, single_response
+
+from ..extensions import db
 
 @api_bp.get("/categories/<int:id>")
 def get_category(id: int):

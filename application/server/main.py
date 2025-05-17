@@ -2,17 +2,17 @@
 from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, unset_jwt_cookies
 from flask_cors import CORS
 # import subpackages of our application
 from . import config
 from . import routes
 from . import models
 
-# Initialize extensions
-db = SQLAlchemy()
-jwt = JWTManager()
+from .extensions import db, jwt, cors
 
+from .models import User, TokenBlocklist
+# Initialize extensions
 
 def create_app(config_name="default"):
     """Application factory function"""
@@ -23,10 +23,31 @@ def create_app(config_name="default"):
     # Enable CORS
     # CORS(app, resources={r"/api/*": {"origins": "*"}})
 
+
+    # load configuration from .env to app.config
+    config.configure_app(app)
+
     # Initialize extensions with app
     db.init_app(app)
     jwt.init_app(app)
 
+
+
+    cors = CORS(app, origins=[
+        "http://localhost:5173", # Dev server
+        "http://localhost:3000", # Production server (node server.js)
+        "http://localhost:4173", # Production preview (npm run preview)
+        "https://ralgazi.com"    # Live site url
+    ], supports_credentials=True)
+    
+
+    models.setup_models(app)
+    routes.setup_routes(app)
+
+    # debug print all registered API routes
+    with app.test_request_context():
+        for rule in app.url_map.iter_rules():
+            print(f"Endpoint: {rule.endpoint}, Methods: {rule.methods}, Rule: {rule}")
     # Register blueprints
     # from server.routes import api_bp
     # app.register_blueprint(api_bp, url_prefix='/api')
@@ -35,9 +56,10 @@ def create_app(config_name="default"):
         # load user
     @jwt.user_lookup_loader
     def user_lookup_callback(_jwt_headers, jwt_data):
+        print(jwt_data)
         identity = jwt_data["sub"]
 
-        return User.query.filter_by(username=identity).one_or_none()
+        return User.query.filter_by(email=identity).one_or_none()
 
     # additional claims
 
@@ -51,7 +73,11 @@ def create_app(config_name="default"):
 
     @jwt.expired_token_loader
     def expired_token_callback(jwt_header, jwt_data):
-        return jsonify({"message": "Token has expired", "error": "token_expired"}), 401
+        print("Token has expired....")
+        response = jsonify({"message": "Token has expired", "error": "token_expired"})
+
+        unset_jwt_cookies(response)
+        return response, 401
 
     @jwt.invalid_token_loader
     def invalid_token_callback(error):
@@ -85,6 +111,7 @@ def create_app(config_name="default"):
     return app
 
 
+main_app = create_app()
 
 def main():
     """
@@ -92,21 +119,6 @@ def main():
     and loads any ORM models for our database along with registering
     route functions for our API
     """
-
-    main_app = Flask(__name__)
-
-    cors = CORS(main_app, origins=[
-        "http://localhost:5173", # Dev server
-        "http://localhost:3000", # Production server (node server.js)
-        "http://localhost:4173", # Production preview (npm run preview)
-        "https://ralgazi.com"    # Live site url
-    ])
-    
-    config.configure_app(main_app)
-
-    models.setup_models(main_app)
-    routes.setup_routes(main_app)
-
     main_app.run(debug=True)
 
 if __name__ == '__main__':

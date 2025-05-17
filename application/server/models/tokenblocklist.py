@@ -1,10 +1,8 @@
-from .database import db
-from datetime import datetime
+from ..extensions import db
 
 class TokenBlocklist(db.Model):
-    id = db.Column(db.Integer(), primary_key=True)
-    jti = db.Column(db.String(), nullable=True)
-    create_at = db.Column(db.DateTime(), default=datetime.utcnow)
+    id = db.Column(db.Integer(), primary_key=True, nullable=False)
+    jti = db.Column(db.String(2048), nullable=True)
 
     def __repr__(self):
         return f"<Token {self.jti}>"

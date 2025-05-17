@@ -1,4 +1,4 @@
-from .database import db
+from ..extensions import db
 
 class Location(db.Model):
     __tablename__ = 'Location'
