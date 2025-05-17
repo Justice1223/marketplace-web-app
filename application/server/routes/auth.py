@@ -1,4 +1,4 @@
-from flask import jsonify, request
+from flask import jsonify, make_response, request
 from . import api_bp
 from flask_jwt_extended import (
     create_access_token,
@@ -7,12 +7,16 @@ from flask_jwt_extended import (
     get_jwt,
     current_user,
     get_jwt_identity,
+    set_access_cookies,
+    set_refresh_cookies,
+    unset_jwt_cookies,
+    verify_jwt_in_request,
 )
 # from models import User, TokenBlocklist
 from ..models import Listing, User, TokenBlocklist
 
 
-from ..models.database import db
+from ..extensions import db
 
 from ..forms import LoginForm, RegisterForm
 
@@ -22,58 +26,55 @@ from ..utils import form_errors_response, redirect_response, save_image
 # NOTE: Will require AUTH
 # OTHER NOTE: Would not recommend testing anything other than Reading routes
 # with production DB
-@api_bp.post("/api/login")
+@api_bp.post("/auth/login")
 def login():
+    print(request.form)
     form = LoginForm()
     # Get JSON data from the request
+    # Make sure email and password format is valid
     if not form.validate_on_submit():
         return form_errors_response(form)
 
-    data_email = form.email
-    data_password = form.password
-
-    # Make sure email and password format is valid
-    if "sfsu.edu" not in data_email:
-        return jsonify({"invalid-element": f"{data_email}"}), 400
-    if len(data_password) < 8:
-        return jsonify({"invalid-element": f"{data_password}"}), 400
 
     # Below code checks if the user exists
-    user = User.get_user_by_email(email = data_email)
-  
+    user = User.get_user_by_email(form.email.data)
     if user is not None:
-        if user.check_password(data_password):
+        if user.check_password(form.password.data):
                 access_token = create_access_token(identity=user.email)
                 refresh_token = create_refresh_token(identity=user.email)
+                
+                response = jsonify({"message": "success"})
+                set_access_cookies(response, access_token)
+                set_refresh_cookies(response, refresh_token)
 
-                return jsonify({
-                                    "message": "Login successful",
-                                    "tokens": {
-                                        "access": access_token,
-                                        "refresh": refresh_token
-                                    }
-                                    }), 200
-        else:
-            return jsonify({"message": f"Incorrect Password. Hint: {user.password_hint}"}), 400
+                return response, 200
             
-    else:
-        return  jsonify({"message": "User does not exist, Please Sign Up"}), 400
+    return  jsonify({"errors": ["email or password is incorrect"]}), 400
 
 
-@api_bp.get("/api/whoami")
-@jwt_required()
+@api_bp.get("/auth/whoami")
+@jwt_required(optional=True)
 def whoami():
+    print("Who dis guy")
+    print(request.headers)
+    print(get_jwt())
+    if get_jwt_identity() == None:
+        print("Phhh")
+        return jsonify({
+            "user_details": None
+        })
     return jsonify(
         {
             "message": "message",
             "user_details": {
                 "username": current_user.username,
                 "email": current_user.email,
+                "user_id": current_user.user_id,
             },
         }
     )
 
-@api_bp.get("/api/refresh")
+@api_bp.get("/auth/refresh")
 @jwt_required(refresh=True)
 def refresh_access():
     identity = get_jwt_identity()
@@ -81,68 +82,55 @@ def refresh_access():
     return jsonify({"access_token": new_access_token})
 
 
-@api_bp.get('/api/logout')
+@api_bp.get('/auth/logout')
 @jwt_required(verify_type=False) 
 def logout_user():
     jwt = get_jwt()
 
     jti = jwt['jti']
-    token_type = jwt['type']
 
     token_b = TokenBlocklist(jti=jti)
 
     token_b.save()
 
-    return jsonify({"message": f"{token_type} token revoked successfully"}) , 200
+    response = jsonify({"message": "success"})
+    unset_jwt_cookies(response)
+    return response, 200
 
 
-@api_bp.post('/api/register')
+@api_bp.post('/auth/register')
 def register():
-    # Get JSON data from the request
-    data = request.get_json()
-
     form = RegisterForm()
     # Get JSON data from the request
     if not form.validate_on_submit():
         return form_errors_response(form)
 
-    data_email = form.email
-    data_password = form.password
-    data_retyped_password = form.verify_password
-    data_terms_accepted = form.accepted_terms
-
-    # Make sure email and password format is valid
-    if "sfsu.edu" not in data_email:
-        return jsonify({"invalid-element": "email"}), 400
-    if len(data_password) < 8:
-        return jsonify({"invalid-element": "password"}), 400
-
-    #  Make sure that retyped password matches
-    if data_password != data_retyped_password:
-        return jsonify({"invalid-element": "retyped-password"}), 400
-
-    # Validate terms accepted
-    if not data_terms_accepted:
-        return jsonify({"invalid-element": "terms-accepted"}), 400
-
     # Print state log
-    print(f"Registration attempt for {data_email}, Terms Accepted: {data_terms_accepted}")
+    print(f"Registration attempt for {form.email}, Terms Accepted: {form.accepted_terms}")
 
     # Below code checks if the user already exists
-    user = User.get_user_by_email(email = data_email)
+    user = User.get_user_by_email(email = form.email)
     if user is not None:
         return jsonify({"error": "User already exists! Please sign in instead"}), 409
 
     # Adding new user creds
     new_user = User(
-        username = data_email.replace("@sfsu.edu",""),
-        email = data_email,
-        first_name = data_email.replace("@sfsu.edu",""),
-        registration_flag = "Y"
+        username = form.email.data.replace("@sfsu.edu",""),
+        email = form.email.data,
+        first_name = form.email.data.replace("@sfsu.edu",""),
+        registration_flag = "N"
     )
 
-    new_user.set_password(password = data_password)
+    new_user.set_password(password = form.password.data)
     new_user.save()
 
-    return jsonify({"message": "Registration successful"}), 201
+    access_token = create_access_token(identity=new_user.email)
+    refresh_token = create_refresh_token(identity=new_user.email)
+    
+    response = jsonify({"message": "success"}) 
+    set_access_cookies(response, access_token)
+    set_refresh_cookies(response, refresh_token)
+
+    return response, 200
+
 

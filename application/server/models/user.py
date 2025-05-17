@@ -1,4 +1,4 @@
-from .database import db
+from ..extensions import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 
@@ -22,6 +22,7 @@ class User(db.Model):
     user_rating_seller = db.Column(db.Numeric(3, 2), server_default=db.FetchedValue())
     start_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
     end_date = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
+    password = db.Column(db.String(255), server_default=db.FetchedValue())
 
 
     def __repr__(self):
@@ -34,6 +35,8 @@ class User(db.Model):
         self.password = generate_password_hash(password)
 
     def check_password(self, password):
+        print(f"Plain pass: {password}")
+        print(f"db pass: {self.password}\nlc pass: {password}")
         return check_password_hash(self.password, password)
 
     @classmethod

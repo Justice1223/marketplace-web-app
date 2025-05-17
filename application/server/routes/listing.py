@@ -1,17 +1,21 @@
 from flask import jsonify
+
 from . import api_bp
 
 from ..models import Listing
-from ..models.database import db
+from ..extensions import db
 
 from ..forms import CreateListingForm
 
-from ..utils import form_errors_response, redirect_response, save_image
+from ..utils import form_errors_response, redirect_response, save_image, list_response
 # READ
 @api_bp.get("/listing/<int:id>")
 def get_listing(id: int):
     return jsonify(db.session.get_one(Listing, id).to_dict()), 200
 
+@api_bp.get("/listing/user/<int:id>")
+def get_listings_for_user(id: int):
+    return list_response(Listing.query.filter(Listing.seller_id == id).all())
 # CREATE
 # NOTE: Will require AUTH
 # OTHER NOTE: Would not recommend testing anything other than Reading routes
@@ -35,6 +39,7 @@ def create_listing():
     db.session.commit()
 
     return redirect_response(f"/listing/{new_listing.listing_id}")
+
 
 # UPDATE
 # NOTE: Will require AUTH

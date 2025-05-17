@@ -1,24 +1,33 @@
-<script lang="ts">
+<script>
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
     import { goto } from "$app/navigation";
+    import { onMount } from "svelte";
+    import { getCategories, whoami } from "$lib/requests";
 
     let name = "";
     let description = "";
     let price = "";
     let category = "";
-    let images: File[] = [];
-    let previewImages: string[] = [];
+    let images = [];
+    let previewImages = [];
 
-    const categories = [
-        { value: "books", label: "Books", icon: "menu_book" },
-        { value: "electronics", label: "Electronics", icon: "memory" },
-        { value: "furniture", label: "Furniture", icon: "chair" },
-        { value: "clothing", label: "Clothing", icon: "checkroom" },
-        { value: "other", label: "Other", icon: "category" }
-    ];
+    let categories = $state([]);
 
-    function handleImageUpload(event: Event) {
-        const target = event.target as HTMLInputElement;
+    let user = $state({user_details: null});
+
+    onMount(async () => {
+        user = await whoami();
+        if (!user.user_details) {
+            goto("/login");
+        }
+
+        const potato = await getCategories();
+        categories = potato.categories;
+    });
+
+
+    function handleImageUpload(event) {
+        const target = event.target;
         const files = target.files;
         if (!files) return;
 
@@ -29,14 +38,14 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 if (e.target?.result) {
-                    previewImages = [...previewImages, e.target.result as string];
+                    previewImages = [...previewImages, e.target.result];
                 }
             };
             reader.readAsDataURL(file);
         }
     }
 
-    function removeImage(index: number) {
+    function removeImage(index) {
         images = images.filter((_, i) => i !== index);
         previewImages = previewImages.filter((_, i) => i !== index);
     }
@@ -74,9 +83,9 @@
                     </label>
                     <select id="category" bind:value={category} required>
                         <option value="" disabled selected>Select a category</option>
-                        {#each categories as { value, label, icon }}
-                            <option value={value}>
-                                {label}
+                        {#each categories as category}
+                            <option value={category.category_id}>
+                                {category.category_name}
                             </option>
                         {/each}
                     </select>

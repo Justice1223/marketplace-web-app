@@ -1,9 +1,11 @@
 from flask import request
 from . import api_bp
 
-from ..models import Listing, db
+from ..models import Listing
 from ..utils import list_response
 from sqlalchemy import or_
+
+from ..extensions import db
 
 @api_bp.get("/search")
 def get_search_results():

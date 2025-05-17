@@ -1,7 +1,9 @@
 from . import api_bp
 
-from ..models import Location, db
+from ..models import Location
 from ..utils import list_response, single_response
+
+from ..extensions import db
 
 @api_bp.get("/location/all")
 def get_all_locations():

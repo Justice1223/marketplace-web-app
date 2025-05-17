@@ -14,7 +14,7 @@
   <h3>FEATURED CATEGORIES</h3>
   <div class="categories-container">
     {#each categories.categories as category}
-    <button><MaterialSymbol --color="lightgray" name={category.category_symbol} />{category.category_name}</button>
+    <a href="/search?c={category.category_id}"><MaterialSymbol --color="lightgray" name={category.category_symbol} />{category.category_name}</a>
     {/each}
   </div>
 </div>
@@ -43,7 +43,7 @@
         padding-bottom: 0.6em;
     }
 
-    button {
+    a {
         background-color: transparent;
         border: 0.1em solid lightgray;
         padding: 0.2em 0.4em;
@@ -52,6 +52,7 @@
         flex-direction: row;
         align-items: center;
         gap: 0.3em;
+        text-decoration: none;
     }
 
     @media (max-width: 768px) {
@@ -65,7 +66,7 @@
             justify-content: center;
         }
 
-        button {
+        a {
             padding: 0.4em 0.8em;
             font-size: 0.9em;
         }

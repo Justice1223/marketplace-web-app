@@ -13,7 +13,8 @@ from .location import Location
 from .message import Message
 from .product import Product
 from .tokenblocklist import TokenBlocklist
-from .database import db
+
+from ..extensions import db
 
 def test_db_connection(main_app: Flask):
     with main_app.app_context():
@@ -28,8 +29,6 @@ def test_db_connection(main_app: Flask):
 def setup_models(main_app: Flask):
     # engine = create_engine(db_url)
     # Session.configure(bind=engine)
-    db.init_app(main_app)
-
     test_db_connection(main_app)
 
 __all__ = [
@@ -41,5 +40,4 @@ __all__ = [
     'Message',
     'Product',
     'setup_models',
-    'db'
 ]
