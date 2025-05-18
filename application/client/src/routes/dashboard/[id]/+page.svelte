@@ -5,7 +5,7 @@
 
   import { goto } from "$app/navigation";
 
-  import {logout, getUserPublic} from "$lib/requests.js"
+  import {logout, getUserPublic, getCategory} from "$lib/requests.js"
   import Cookies from 'js-cookie'
   import {whoami, fetchOrDefault} from "$lib/requests.js"
 
@@ -26,7 +26,12 @@
       data = await getUserPublic(user.user_details.user_id);
       listings = await fetchOrDefault(`/api/listing/user/${user.user_details.user_id}`, []);
       messages = await fetchOrDefault(`/api/message/user/${user.user_details.user_id}`, []);
+
+      listings.forEach(async (value) => {
+        value.category = await getCategory(value.category_id);
+      })
   });
+
 
   async function handleLogout() {
     const logoutSuccess = await logout(null);
@@ -74,9 +79,9 @@
   <div class="listings-section">
     <!-- Messages Box -->
     <div class="messages-box">
-      <h2>Recent Messages</h2>
+      <h2>Outstanding Messages</h2>
       <div class="messages-list">
-      {#if listings.length === 0}
+      {#if messages.length === 0}
         <h3>No outstanding messages...</h3>
       {/if}
         {#each messages as message}
@@ -107,31 +112,28 @@
         <div class="table-row">
           <a href="/listing" class="col">
             <img
-              src={listing.image}
-              alt={listing.title}
+              src={listing.prod_images}
+              alt={listing.prod_name}
               class="product-thumbnail"
             />
           </a>
-          <a href="/listing" class="col product-info">
-            <h3>{listing.title}</h3>
+          <a href="/listing/{listing.listing_id}" class="col product-info">
+            <h3>{listing.prod_name}</h3>
             <div class="details">
-              <p>Posted on: {listing.postedOn}</p>
+              <p>Title: {listing.header_text}</p>
+              <p>Posted on: {listing.listing_date}</p>
               <p class="status">
                 Status: <span
-                  class={listing.status === "Available" ? "active" : "inactive"}
-                  >{listing.status}</span
+                  class={listing.verified === "Y" ? "active" : "inactive"}
+                  >{listing.verified === "Y" ? "Verified" : "Awaiting Verification"}</span
                 >
               </p>
-              <p>Location: {listing.location}</p>
             </div>
           </a>
-          <div class="col">{listing.category}</div>
+          <div class="col">{listing.category?.category_name ?? "unknown"}</div>
           <div class="col actions">
-            <a href="/listing" class="action-btn view" title="View"
+            <a href="/listing/{listing.listing_id}" class="action-btn view" title="View"
               ><MaterialSymbol name="visibility" /></a
-            >
-            <a href="/listing/create" class="action-btn edit" title="Edit"
-              ><MaterialSymbol name="edit" /></a
             >
             <button class="action-btn delete" title="Delete"
               ><MaterialSymbol name="delete" /></button

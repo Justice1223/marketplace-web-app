@@ -115,6 +115,10 @@ export async function getLocation(id) {
     return await fetchOrDefault(`/api/location/${id}`, {});
 }
 
+export async function getAllLocations() {
+    return await fetchOrDefault("/api/location/all", []);
+}
+
 export async function getUserPublic(id) {
     return await fetchOrDefault(`/api/user/${id}`, {});
 }

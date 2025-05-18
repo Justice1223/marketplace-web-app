@@ -18,6 +18,7 @@ from . import search
 from . import location
 from . import error
 from . import csrf_token
+from . import messages
 
 @api_bp.route("/health", methods=["GET"])
 def check_health():

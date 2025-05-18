@@ -48,7 +48,7 @@
                         <MaterialSymbol --color="var(--primary-color)" name={category.category_symbol}  />
                         <span>{category.category_name}</span>
                     </a></li>
-          <li class="fa">Location: <span>{location.location_name}</span></li>
+          <li class="fa">Location: <span>{location.location_name ?? "unspecified"}</span></li>
         </ul>
       </div>
     </div>
@@ -84,14 +84,14 @@
         </div>
 
         <div class="seller-info">
-          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
+          <button class="contact-btn" onclick={() => goto(`/contact/${listing.listing_id}/${user.user_id}`)}>Contact Seller</button>
           <h3>Seller Information</h3>
           <div class="seller-profile">
             <a href="/dashboard" tabindex="0">
-              <img src={placeholder} alt="Seller Profile" class="seller-avatar" />
+              <img src={user.profile_avatar ?? placeholder} alt="Seller Profile" class="seller-avatar" />
             </a>
             <div class="seller-meta">
-              <a href="/dashboard" class="seller-name" tabindex="0">Mod</a>
+              <a href="/dashboard" class="seller-name" tabindex="0">{user.username}</a>
               <span class="seller-listings">Total Listings: 12</span>
             </div>
           </div>

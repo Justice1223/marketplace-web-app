@@ -1,4 +1,5 @@
 from flask import jsonify
+from flask_jwt_extended import current_user, jwt_required
 
 from . import api_bp
 
@@ -21,6 +22,7 @@ def get_listings_for_user(id: int):
 # OTHER NOTE: Would not recommend testing anything other than Reading routes
 # with production DB
 @api_bp.post("/listing")
+@jwt_required()
 def create_listing():
     form = CreateListingForm()
 
@@ -32,13 +34,15 @@ def create_listing():
     save_image(form.prod_images.data)
 
     #Note: This is a test seller ID (Do update this later when auth is required on this route)
-    new_listing.seller_id = 11
-    new_listing.prod_id = 1
+    new_listing.seller_id = current_user.user_id
+    new_listing.prod_id = 1 # this is not used for anything it is just a required FK for our listing table
 
     db.session.add(new_listing)
     db.session.commit()
 
-    return redirect_response(f"/listing/{new_listing.listing_id}")
+    return jsonify({
+        "listing_id": new_listing.listing_id
+    })
 
 
 # UPDATE

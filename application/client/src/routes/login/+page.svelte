@@ -5,11 +5,18 @@
     import { onMount } from "svelte";
 
     import {whoami} from "$lib/requests.js"
+    import FormErrors from "$lib/components/FormErrors.svelte";
 
   let email = $state("");
   let password = $state("");
-  let formErrors = $state([]);
+  /**
+     * @type any
+     */
+  let formErrors = $state({});
 
+  /**
+     * @param {{ preventDefault: () => void; }} event
+     */
   async function login(event) {
       event.preventDefault();
       console.log(email);
@@ -31,7 +38,8 @@
 
         if (!response.ok) {
             const data = await response.json();
-            formErrors = data.errors || ["Incorrect Login information"];
+            formErrors = data.errors || {"message": ["Incorrect Login information"]};
+            console.log($state.snapshot(formErrors));
         } else {
             location.reload();
         }
@@ -43,7 +51,6 @@
 
 
         if (userInfo.user_details) {
-            console.log("Attempting to go to dashboard");
             goto(`/dashboard/${userInfo.user_details.user_id}`);
         }
     })
@@ -55,6 +62,7 @@
     <p class="subtitle">Please enter your details to sign in</p>
 
     <form onsubmit={login} >
+  <FormErrors bind:errors={formErrors} />
       <div class="input-group">
         <label for="email">Email</label>
         <input 
