@@ -1,4 +1,4 @@
-from flask import jsonify
+from flask import jsonify, request
 from flask_jwt_extended import current_user, jwt_required
 
 from . import api_bp
@@ -31,14 +31,20 @@ def create_listing():
 
     new_listing = Listing()
     form.populate_obj(new_listing)
-    save_image(form.prod_images.data)
-
-    #Note: This is a test seller ID (Do update this later when auth is required on this route)
+    
     new_listing.seller_id = current_user.user_id
     new_listing.prod_id = 1 # this is not used for anything it is just a required FK for our listing table
-
+    # First save to get the ID
     db.session.add(new_listing)
     db.session.commit()
+    
+    # Now save the image with the actual ID
+    new_listing.prod_images = save_image("listing", new_listing.listing_id, form.prod_images.name, request)
+    
+    # Update the listing with the image path
+    db.session.commit()
+
+    #Note: This is a test seller ID (Do update this later when auth is required on this route)
 
     return jsonify({
         "listing_id": new_listing.listing_id

@@ -6,15 +6,47 @@
   import { goto } from "$app/navigation";
 
   import {logout, getUserPublic, getCategory} from "$lib/requests.js"
+  import {image_base} from "$lib/origin.js"
   import Cookies from 'js-cookie'
   import {whoami, fetchOrDefault} from "$lib/requests.js"
+    import Modal from "$lib/components/Modal.svelte";
 
   let data = $state({});
 
+  const modes = {
+    RESPONDER: 1,
+    SENDER: 2
+  };
   let listings = $state([]);
 
-  let messages = $state([]);
+  let recievedMessages = $state([]);
 
+  let activeMessageText = $state("");
+  let activeMessageMode = $state(modes.SENDER);
+  let sentMessages = $state([]);
+
+  let profileURL = $derived(data.profile_avatar ? `${image_base}/${data.profile_avatar}` : "");
+  function titleFor(status) {
+      switch (status) {
+          case 0:
+            return "Awaiting Response";
+          case 1:
+            return "Accepted";
+          case 2:
+            return "Denied";
+      }
+  }
+
+  function colorFor(status) {
+      switch (status) {
+          case 0:
+            return "orange";
+          case 1:
+            return "green";
+          case 2:
+            return "red";
+      }
+  }
   onMount(async () => {
       const csrfToken = Cookies.get("csrf_access_token");
       const user = await whoami(csrfToken);
@@ -25,7 +57,9 @@
 
       data = await getUserPublic(user.user_details.user_id);
       listings = await fetchOrDefault(`/api/listing/user/${user.user_details.user_id}`, []);
-      messages = await fetchOrDefault(`/api/message/user/${user.user_details.user_id}`, []);
+      recievedMessages = await fetchOrDefault(`/api/message/user/${user.user_details.user_id}`, []);
+      sentMessages = await fetchOrDefault(`/api/message/user/from/${user.user_details.user_id}`, []);
+      console.log($state.snapshot(sentMessages));
 
       listings.forEach(async (value) => {
         value.category = await getCategory(value.category_id);
@@ -46,11 +80,25 @@
 </script>
 
 <div class="dashboard-container">
+  <Modal>
+    <button><MaterialSymbol name="close" /> </button>
+    <textarea disabled value={activeMessageText}></textarea>
+    {#if activeMessageMode == modes.RESPONDER}
+      <div>
+        <button>Accept</button>
+        <button>Deny</button>
+      </div>
+      {:else if activeMessageMode == modes.SENDER}
+      <div>
+        <button>Delete Message</button>
+      </div>
+    {/if}
+  </Modal>
   <!-- User Profile Section -->
   <div class="profile-section">
     <div class="profile-card">
       <img
-        src={data?.profile_avatar ?? placeholder}
+        src={profileURL ?? placeholder}
         alt={data?.username || "Unknown"}
         class="profile-avatar"
       />
@@ -79,19 +127,42 @@
   <div class="listings-section">
     <!-- Messages Box -->
     <div class="messages-box">
-      <h2>Outstanding Messages</h2>
+      <h2>Recieved Messages</h2>
       <div class="messages-list">
-      {#if messages.length === 0}
+      {#if recievedMessages.length === 0}
         <h3>No outstanding messages...</h3>
       {/if}
-        {#each messages as message}
+        {#each recievedMessages as message}
           <div class="message-item">
             <div class="message-header">
-              <span class="sender">{message.sender}</span>
-              <span class="timestamp">{message.timestamp}</span>
+              <span class="sender">To: <a href="/dashboard/{message.receiver.user_id}">{message.receiver.username}</a></span>
+              <span class="timestamp">{message.sent_at}</span>
+              <span class="timestamp">Location: {message.location.location_name}</span>
+              <span class="sender">Location: {message.location.location_name}</span>
             </div>
-            <div class="message-content">{message.content}</div>
-            <div class="message-listing">Re: {message.listing}</div>
+            <div class="message-content">{message.message_text}</div>
+            <div class="message-listing">Re: {message.listing.prod_name}</div>
+            
+          </div>
+        {/each}
+      </div>
+            </div>
+    <div class="messages-box">
+      <h2>Sent Messages</h2>
+      <div class="messages-list">
+      {#if sentMessages.length === 0}
+        <h3>No outstanding messages...</h3>
+      {/if}
+        {#each sentMessages as message}
+          <div class="message-item">
+            <div class="message-header">
+              <span class="sender">To: <a href="/dashboard/{message.receiver.user_id}">{message.receiver.username}</a></span>
+              <span class="timestamp">{message.sent_at}</span>
+              <span class="timestamp">Location: {message.location.location_name}</span>
+              <span style="color: {colorFor(message.is_read)}">{titleFor(message.is_read)}</span>
+            </div>
+            <div class="message-content">{message.message_text}</div>
+            <div class="message-listing">Re: {message.listing.prod_name}</div>
           </div>
         {/each}
       </div>
@@ -256,6 +327,7 @@
   .message-item {
     padding: 1rem;
     border-bottom: 1px solid #eee;
+    position: relative;
   }
 
   .message-item:last-child {
@@ -348,6 +420,23 @@
   .action-btn:hover {
     background: #f8f9fa;
   }
+
+  .view-message-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    color: black;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
 
   /* Mobile Responsive Styles */
   @media screen and (max-width: 1024px) {

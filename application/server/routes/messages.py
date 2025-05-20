@@ -8,6 +8,7 @@ from ..extensions import db
 
 from flask_jwt_extended import jwt_required, current_user
 from flask import jsonify
+from sqlalchemy.orm import joinedload
 
 """
 Crud routes for messaging
@@ -68,4 +69,12 @@ def respond_message(id: int):
 def messages_for_user(id: int):
     return list_response(Message.query.filter(Message.receiver_id == id))
 
-
+@api_bp.get("/message/user/from/<int:id>")
+def messages_from_user(id:int):
+    print(type(Message.sender))
+    return list_response(Message.query.filter(Message.sender_id == id).options(
+        joinedload(Message.listing),
+        joinedload(Message.receiver),
+        joinedload(Message.sender),
+        joinedload(Message.location),
+    ).all())
