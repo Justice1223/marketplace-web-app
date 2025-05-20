@@ -36,7 +36,7 @@ def redirect_response(route):
     return jsonify({"goto": route}), 200
 
 def save_image(base, id, form_file_name, form):
-    path = f"resources/{base}/{id}/"
+    path = f"resources/images/{base}/{id}/"
     
     # Create directory if it doesn't exist
     os.makedirs(path, exist_ok=True)
