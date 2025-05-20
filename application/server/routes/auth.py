@@ -49,17 +49,13 @@ def login():
 
                 return response, 200
             
-    return  jsonify({"errors": ["email or password is incorrect"]}), 400
+    return  jsonify({"errors": {"general": ["Invalid email/password"]}}), 400
 
 
 @api_bp.get("/auth/whoami")
 @jwt_required(optional=True)
 def whoami():
-    print("Who dis guy")
-    print(request.headers)
-    print(get_jwt())
     if get_jwt_identity() == None:
-        print("Phhh")
         return jsonify({
             "user_details": None
         })

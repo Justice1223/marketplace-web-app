@@ -15,7 +15,7 @@ class CreateListingForm(FlaskForm):
         validators.length(4, 100)
     ])
 
-    category_id = QuerySelectField("category", validators=[
+    category = QuerySelectField("category", validators=[
         validators.input_required(),
     ], query_factory=category_options_factory)
 

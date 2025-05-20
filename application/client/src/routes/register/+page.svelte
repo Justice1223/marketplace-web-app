@@ -1,29 +1,50 @@
 <script>
-    let email = '';
-    let password = '';
-    let confirmPassword = '';
-    let agreed = false;
-    let errorMessage = '';
-  
+    import {onMount} from "svelte";
+    import {local} from "$lib/origin.js";
+    import {whoami} from "$lib/requests.js";
+    import {goto} from "$app/navigation";
+    import Cookies from 'js-cookie';
+
+    import FormErrors from "$lib/components/FormErrors.svelte";
+
+    let form = $state();
+    let formErrors = $state({});
     /**
    * @param {{ preventDefault: () => void; }} e
    */
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
+
+      const formData = new FormData(form);
       
-      if (!agreed) {
-        errorMessage = "You must agree to the terms and services.";
-        return;
-      }
-  
-      if (password !== confirmPassword) {
-        errorMessage = "Passwords do not match.";
-        return;
-      }
-  
-      errorMessage = '';
-      alert(`Registered with:\nEmail: ${email}`);
+      const csrfToken = Cookies.get("csrf_access_token");
+      const response = await fetch(`${local}/api/auth/register`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: formData
+        })
+
+        if (!response.ok) {
+            const data = await response.json();
+            formErrors = data.errors || {"message": ["Incorrect Registration information"]};
+        } else {
+            location.reload();
+        }
     }
+
+
+   onMount(async () => {
+        const csrfToken = Cookies.get("csrf_access_token");
+        const userInfo = await whoami(csrfToken);
+
+
+        if (userInfo.user_details) {
+            goto(`/dashboard/${userInfo.user_details.user_id}`);
+        }
+    })
 </script>
 
 <main class="register-container">
@@ -31,14 +52,15 @@
     <h1>Create Account</h1>
     <p class="subtitle">Join us to get started</p>
 
-    <form on:submit={handleRegister}>
+    <form onsubmit={handleRegister} bind:this={form}>
+      <FormErrors bind:errors={formErrors} />
       <div class="input-group">
         <label for="email">Email</label>
         <input 
           id="email"
           type="email" 
+          name="email"
           placeholder="Enter your email" 
-          bind:value={email}
           required
         />
       </div>
@@ -48,8 +70,8 @@
         <input 
           id="password"
           type="password" 
+          name="password"
           placeholder="Create a password" 
-          bind:value={password}
           required
         />
       </div>
@@ -58,9 +80,9 @@
         <label for="confirmPassword">Confirm Password</label>
         <input 
           id="confirmPassword"
-          type="password" 
+          type="password"
+          name="verify_password"
           placeholder="Confirm your password" 
-          bind:value={confirmPassword}
           required
         />
       </div>
@@ -69,14 +91,11 @@
         <input 
           type="checkbox" 
           id="terms" 
-          bind:checked={agreed}
+          name="accepted_terms"
         />
         <label for="terms">I agree to the terms and services</label>
       </div>
 
-      {#if errorMessage}
-        <p class="error">{errorMessage}</p>
-      {/if}
       <p class="mandatory-text">All fields are mandatory. Please fill out each field correctly.</p>
       <button type="submit" class="register-button">Create Account</button>
     </form>

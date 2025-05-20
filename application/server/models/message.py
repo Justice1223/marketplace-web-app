@@ -1,4 +1,6 @@
 from ..extensions import db
+from . import User, Listing, Location
+
 class Message(db.Model):
     __tablename__ = 'Message'
 
@@ -10,9 +12,12 @@ class Message(db.Model):
     sent_at = db.Column(db.DateTime, nullable=False, server_default=db.FetchedValue())
     is_read = db.Column(db.Integer, server_default=db.FetchedValue())
 
-    listing = db.relationship('Listing', primaryjoin='Message.listing_id == Listing.listing_id', backref='messages')
-    receiver = db.relationship('User', primaryjoin='Message.receiver_id == User.user_id', backref='user_messages')
-    sender = db.relationship('User', primaryjoin='Message.sender_id == User.user_id', backref='user_messages_0')
+    location_id = db.Column(db.ForeignKey('Location.location_id', ondelete='CASCADE'), nullable=False, index=True)
+
+    listing = db.relationship(Listing, foreign_keys=[listing_id], backref='product_listing')
+    receiver = db.relationship(User, foreign_keys=[receiver_id], backref='recieved_messages')
+    sender = db.relationship(User, foreign_keys=[sender_id], backref='sent_messages')
+    location = db.relationship(Location, foreign_keys=[location_id], backref='location')
 
     def __repr__(self):
         return f"<Message(username:'\{self.message_text}'\)>"

@@ -25,6 +25,8 @@ class User(db.Model):
     password = db.Column(db.String(255), server_default=db.FetchedValue())
 
 
+    blacklisted = set(["password"])
+
     def __repr__(self):
         return f"<User(username:{self.username}>"
 
@@ -50,5 +52,4 @@ class User(db.Model):
     def delete(self):
         db.session.delete(self)
         db.session.commit()
-
 

@@ -1,74 +1,120 @@
-<script>
+<script lang="ts">
   import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+    import { getAllLocations, whoami } from "$lib/requests";
+    import { onMount } from "svelte";
+    import Cookies from "js-cookie"
+    import { goto } from "$app/navigation";
 
-    let showLocationPicker = false;
-    let selectedLocation = '';
-    let message = '';
+    import {local} from "$lib/origin.js";
+    import FormErrors from "$lib/components/FormErrors.svelte";
+
+    let showLocationPicker = $state(false);
+    let selectedLocationName = $state("Select a location");
+    let selectedLocation = $state();
+    let message = $state();
+
+    let {data} = $props();
     
     // Mock data - replace with actual data from your store/props
-    let seller = {
-        name: 'John Doe'
-    };
+    let seller = $derived(data.seller);
+
+    let form: HTMLFormElement | null = $state(null);
     
-    let product = {
-        name: 'Sample Product'
-    };
+    let product = $derived(data.listing);
+
+    let formErrors = $state({});
 
     // Add date field, prefilled with today's date
     let today = new Date().toISOString().slice(0, 10);
 
-    const locations = [
-        { id: 'A', name: 'Location A', details: 'Campus Center' },
-        { id: 'B', name: 'Location B', details: 'Library' },
-        { id: 'C', name: 'Location C', details: 'Student Union' }
-    ];
+    let locations = $state([]);
+    let user = $state({user_details: null});
 
     function toggleLocationPicker() {
         showLocationPicker = !showLocationPicker;
     }
 
-    /**
-   * @param {{ id?: string; name: any; details?: string; }} location
-   */
+ 
     function selectLocation(location) {
-        selectedLocation = location.name;
+        selectedLocation = location.location_id;
+        selectedLocationName = location.location_name;
         showLocationPicker = false;
     }
 
-    function handleSubmit() {
-        // TODO: Implement form submission
-        console.log({
-            seller: seller.name,
-            product: product.name,
-            date: today,
-            location: selectedLocation,
-            message
+    async function handleSubmit() {
+        if (form == null) return;
+
+        const formData = new FormData(form);
+
+
+        const csrfToken = Cookies.get("csrf_access_token");
+        const response = await fetch(`${local}/api/message`, {
+            method: 'POST',
+            credentials: "include",
+            headers: {
+                "X-CSRF-TOKEN": csrfToken,
+            },
+            body: formData,
         });
+
+        const responseData = await response.json();
+        if (!response.ok) {
+            formErrors = responseData.errors || {"message": ["Invalid listing information"]};
+        } else {
+            goto(`/dashboard/${user.user_details.user_id}`);
+        }
     }
 
     function handleCancel() {
-        // TODO: Implement cancel action
         history.back();
     }
+
+    onMount(async () => {
+        const csrfToken = Cookies.get("csrf_access_token");
+        user = await whoami(csrfToken);
+        if (!user.user_details) {
+            goto("/login");
+        }
+
+        locations = await getAllLocations();
+    });
 </script>
 
 <div class="contact-container">
-    <div class="contact-form">
+    <form class="contact-form" bind:this={form}>
         <h2>Contact</h2>
-        
+        <FormErrors bind:errors={formErrors} />
         <div class="form-group">
             <label for="seller">Seller:</label>
-            <span id="seller">{seller.name}</span>
+            <input 
+                type="text" 
+                id="seller" 
+                value={seller.username} 
+                readonly 
+            />
+            <input type="hidden" name="reciever" value={seller.user_id} />
+            <input type="hidden" name="sender" value={user.user_details?.user_id ?? -1} />
         </div>
 
         <div class="form-group">
             <label for="product">Product:</label>
-            <span id="product">{product.name}</span>
+            <input 
+                type="text" 
+                id="product" 
+                value={product.prod_name} 
+                readonly 
+            />
+            <input type="hidden" name="listing" value={product.listing_id} />
         </div>
 
         <div class="form-group">
             <label for="date">Date:</label>
-            <input id="date" type="date" value={today} readonly />
+            <input 
+                type="date" 
+                id="date" 
+                value={today} 
+                readonly 
+            />
         </div>
 
         <div class="form-group">
@@ -76,13 +122,17 @@
             <div class="location-field">
                 <input 
                     type="text" 
+                    id="location"
                     placeholder="Select a location" 
                     readonly 
-                    id="location"
-                    value={selectedLocation}
+                    value={selectedLocationName}
                     onclick={toggleLocationPicker}
                 />
-                <button class="location-button" onclick={toggleLocationPicker}>
+                <button 
+                    type="button"
+                    class="location-button" 
+                    onclick={toggleLocationPicker}
+                >
                     <MaterialSymbol name="location_on" />
                 </button>
             </div>
@@ -92,11 +142,12 @@
                     <div class="location-list">
                         {#each locations as location}
                             <button 
+                                type="button"
                                 class="location-option" 
                                 onclick={() => selectLocation(location)}
                             >
-                                <strong>{location.name}</strong>
-                                <span>{location.details}</span>
+                                <strong>{location.location_name}</strong>
+                                <span>{location.longitude} {location.latitude}</span>
                             </button>
                         {/each}
                     </div>
@@ -105,33 +156,50 @@
                         <div class="mock-map">
                             {#each locations as location}
                                 <button 
+                                    type="button"
                                     class="map-marker"
                                     onclick={() => selectLocation(location)}
                                 >
-                                    {location.id}
+                                    {location.location_id}
                                 </button>
                             {/each}
                         </div>
                     </div>
                 </div>
             {/if}
+            <select hidden name="location" bind:value={selectedLocation} required>
+                {#each locations as location} 
+                    <option value={location.location_id}></option>
+                {/each}
+            </select>
         </div>
 
         <div class="form-group">
             <label for="message">Message:</label>
             <textarea 
+                id="message"
+                name="message_text"
                 bind:value={message}
                 placeholder="Type your message here..."
                 rows="4"
-                id="message"
             ></textarea>
         </div>
 
         <div class="button-group">
-            <button class="cancel-button" onclick={handleCancel}>Cancel</button>
-            <button class="submit-button" onclick={handleSubmit}>Submit</button>
+            <button 
+                type="button"
+                class="cancel-button" 
+                onclick={handleCancel}
+            >
+                Cancel
+            </button>
+            <input type="submit" 
+                class="submit-button"
+                value="Send"
+                onclick={handleSubmit}
+            >
         </div>
-    </div>
+    </form>
 </div>
 
 <style>
@@ -207,33 +275,52 @@
     }
 
     .location-list {
-        border-bottom: 1px solid #ddd;
+        max-height: calc(3 * 3rem); /* Assuming each location option is about 3rem tall */
+        overflow-y: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        margin-top: 0.5rem;
     }
 
     .location-option {
         width: 100%;
-        padding: 1rem;
+        padding: 0.75rem 1rem;
         text-align: left;
-        background: none;
         border: none;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid #e5e7eb;
+        background: white;
         cursor: pointer;
         display: flex;
         flex-direction: column;
+        color: black;
+        gap: 0.25rem;
+    }
+
+    .location-option:last-child {
+        border-bottom: none;
     }
 
     .location-option:hover {
-        background: #f8f9fa;
+        background-color: #f3f4f6;
     }
 
-    .location-option strong {
-        color: #333;
-        margin-bottom: 0.25rem;
+    /* Customize scrollbar */
+    .location-list::-webkit-scrollbar {
+        width: 8px;
     }
 
-    .location-option span {
-        color: #666;
-        font-size: 0.9rem;
+    .location-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .location-list::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+
+    .location-list::-webkit-scrollbar-thumb:hover {
+        background: #555;
     }
 
     .location-map {

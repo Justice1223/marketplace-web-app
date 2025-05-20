@@ -1,19 +1,21 @@
-<script>
+<script lang="ts">
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
+    import FormErrors from "$lib/components/FormErrors.svelte";
     import { goto } from "$app/navigation";
     import { onMount } from "svelte";
     import { getCategories, whoami } from "$lib/requests";
+    import {local} from "$lib/origin.js"
+    import Cookies from 'js-cookie'
 
-    let name = "";
-    let description = "";
-    let price = "";
-    let category = "";
-    let images = [];
-    let previewImages = [];
-
+    let form: HTMLFormElement | null = $state(null);
     let categories = $state([]);
 
-    let user = $state({user_details: null});
+    let user = $state({ user_details: null });
+    let formErrors = $state({});
+
+    let imageInput: HTMLInputElement | null = $state(null);
+    let selectedFiles: File[] = $state([]);
+    let previewImages: string[] = $state([]);
 
     onMount(async () => {
         user = await whoami();
@@ -21,46 +23,67 @@
             goto("/login");
         }
 
-        const potato = await getCategories();
-        categories = potato.categories;
+        categories = await getCategories();
     });
 
-
-    function handleImageUpload(event) {
-        const target = event.target;
-        const files = target.files;
-        if (!files) return;
-
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            images.push(file);
-            
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                if (e.target?.result) {
-                    previewImages = [...previewImages, e.target.result];
-                }
-            };
-            reader.readAsDataURL(file);
+    function updatePreviews(files: FileList | null) {
+        previewImages = [];
+        selectedFiles = [];
+        if (files) {
+            for (let i = 0; i < files.length && i < 5; i++) {
+                const file = files[i];
+                selectedFiles.push(file);
+                previewImages.push(URL.createObjectURL(file));
+            }
         }
     }
 
-    function removeImage(index) {
-        images = images.filter((_, i) => i !== index);
-        previewImages = previewImages.filter((_, i) => i !== index);
+    function handleFileChange(event: Event) {
+        const input = event.target as HTMLInputElement;
+        updatePreviews(input.files);
+    }
+
+    function removeImage(index: number) {
+        selectedFiles.splice(index, 1);
+        previewImages.splice(index, 1);
+        // Update the file input value
+        if (imageInput) {
+            const dt = new DataTransfer();
+            selectedFiles.forEach((file) => dt.items.add(file));
+            imageInput.files = dt.files;
+        }
     }
 
     async function handleSubmit() {
         // TODO: Implement form submission
-        console.log({ name, description, price, category, images });
-        goto("/listing");
+        console.log("Handling submit");
+        const data = new FormData(form);
+
+        const csrfToken = Cookies.get("csrf_access_token");
+        const response = await fetch(`${local}/api/listing`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "X-CSRF-TOKEN": csrfToken,
+            },
+            body: data,
+        });
+
+        const responseData = await response.json();
+        if (!response.ok) {
+            formErrors = responseData.errors || {"message": ["Invalid listing information"]};
+        } else {
+            goto(`/listing/${responseData.listing_id}`);
+        }
+        //goto("/listing");
     }
 </script>
 
 <div class="create-listing-container">
     <h2>Create New Listing</h2>
-    
-    <form on:submit|preventDefault={handleSubmit} class="listing-form">
+
+    <form onsubmit={handleSubmit} bind:this={form} class="listing-form">
+        <FormErrors bind:errors={formErrors} />
         <div class="form-section">
             <div class="field">
                 <label for="name">
@@ -70,20 +93,37 @@
                 <input
                     type="text"
                     id="name"
-                    bind:value={name}
+                    name="prod_name"
                     placeholder="Enter a descriptive title"
                     required
                 />
             </div>
+
+            <div class="field">
+                <label for="header">
+                    <MaterialSymbol name="info" />
+                    Listing Header
+                </label>
+                <input
+                    type="text"
+                    id="header"
+                    name="header_text"
+                    placeholder="Enter a catchy description"
+                    required
+                />
+            </div>
+
             <div class="row-fields">
                 <div class="field less-compact-field">
                     <label for="category">
                         <MaterialSymbol name="category" />
                         Category
                     </label>
-                    <select id="category" bind:value={category} required>
-                        <option value="" disabled selected>Select a category</option>
-                        {#each categories as category}
+                    <select name="category" id="category" required>
+                        <option value="" disabled selected
+                            >Select a category</option
+                        >
+                        {#each categories.categories as category}
                             <option value={category.category_id}>
                                 {category.category_name}
                             </option>
@@ -98,7 +138,7 @@
                     <input
                         type="number"
                         id="price"
-                        bind:value={price}
+                        name="selling_price"
                         placeholder="0.00"
                         min="0"
                         step="0.01"
@@ -114,8 +154,8 @@
                 </label>
                 <textarea
                     id="description"
-                    bind:value={description}
                     placeholder="Describe your item in detail"
+                    name="details_text"
                     required
                 ></textarea>
             </div>
@@ -127,15 +167,16 @@
                     <MaterialSymbol name="add_photo_alternate" />
                     Images
                 </label>
-                <div 
-                    class="upload-box" 
-                    on:click={() => {
-                        const input = document.getElementById('image-upload');
+                <div
+                    class="upload-box"
+                    onclick={() => {
+                        const input = document.getElementById("image-upload");
                         if (input) input.click();
                     }}
-                    on:keydown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            const input = document.getElementById('image-upload');
+                    onkeydown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            const input =
+                                document.getElementById("image-upload");
                             if (input) input.click();
                         }
                     }}
@@ -150,11 +191,12 @@
                     type="file"
                     id="image-upload"
                     accept="image/*"
-                    multiple
-                    on:change={handleImageUpload}
+                    name="prod_images"
                     style="display: none"
+                    bind:this={imageInput}
+                    onchange={handleFileChange}
                 />
-                
+
                 {#if previewImages.length > 0}
                     <div class="thumbnails">
                         {#each previewImages as image, i}
@@ -163,7 +205,7 @@
                                 <button
                                     type="button"
                                     class="remove-image"
-                                    on:click={() => removeImage(i)}
+                                    onclick={() => removeImage(i)}
                                 >
                                     <MaterialSymbol name="close" />
                                 </button>
@@ -177,7 +219,11 @@
         <div class="form-actions">
             <i>May take up to 24 hours for listing to be approved</i>
             <div>
-                <button type="button" class="cancel-button" on:click={() => goto("/")}>
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick={() => goto("/")}
+                >
                     Cancel
                 </button>
                 <button type="submit" class="submit-button">
@@ -199,7 +245,6 @@
         margin-bottom: 2rem;
         text-align: center;
     }
-
 
     .listing-form {
         background: white;
@@ -225,7 +270,9 @@
         color: var(--text-color, #333);
     }
 
-    input, textarea, select {
+    input,
+    textarea,
+    select {
         width: 100%;
         border: 1px solid var(--border-color, #ddd);
         border-radius: 6px;
@@ -254,7 +301,7 @@
     }
 
     .upload-box:hover {
-        border-color: var(--primary-color, #4A1B7F);
+        border-color: var(--primary-color, #4a1b7f);
         background: rgba(74, 27, 127, 0.05);
     }
 
@@ -314,7 +361,7 @@
     }
 
     .submit-button {
-        background: var(--primary-color, #4A1B7F);
+        background: var(--primary-color, #4a1b7f);
         color: white;
         border: none;
     }
@@ -324,7 +371,7 @@
     }
 
     .submit-button:hover {
-        background: var(--secondary-color, #DAA520);
+        background: var(--secondary-color, #daa520);
     }
 
     :global(.material-symbols-outlined) {
