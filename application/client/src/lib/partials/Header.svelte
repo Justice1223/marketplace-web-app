@@ -4,14 +4,19 @@
 
 
 <div>
-    <h1>SFSU Software Engineering Project CSC 648-848, Spring 2025. For Demonstration
-        Only</h1>
+    <h1 class="sfsu-project-msg">SFSU CSC 648-848 Software Engineering Project · For Demonstration Only</h1>
 </div>
 
 
 <style>
-    h1 {
-        font-size: 2.1em;
-        color: black;
+    .sfsu-project-msg {
+        font-size: 1em;
+        color: #444;
+        font-weight: 400;
+        margin: 0.5em 0 0.5em 0;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 </style>
