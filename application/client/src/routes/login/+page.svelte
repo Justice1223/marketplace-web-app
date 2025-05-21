@@ -1,12 +1,59 @@
 <script>
-  import { goto } from "$app/navigation";
-  let email = '';
-  let password = '';
+    import { local } from "$lib/origin";
+    import Cookies from 'js-cookie'
+    import { goto } from "$app/navigation";
+    import { onMount } from "svelte";
 
-  function handleLogin() {
-    alert(`Logged in with:\nEmail: ${email}\nPassword: ${password}`);
-    goto("/dashboard");
+    import {whoami} from "$lib/requests.js"
+    import FormErrors from "$lib/components/FormErrors.svelte";
+
+  let email = $state("");
+  let password = $state("");
+  /**
+     * @type any
+     */
+  let formErrors = $state({});
+
+  /**
+     * @param {{ preventDefault: () => void; }} event
+     */
+  async function login(event) {
+      event.preventDefault();
+      console.log(email);
+      console.log(password);
+
+      const form = new FormData();
+      form.append("email", email);
+      form.append("password", password);
+      
+      const csrfToken = Cookies.get("csrf_access_token");
+      const response = await fetch(`${local}/api/auth/login`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: form
+        })
+
+        if (!response.ok) {
+            const data = await response.json();
+            formErrors = data.errors || {"message": ["Incorrect Login information"]};
+            console.log($state.snapshot(formErrors));
+        } else {
+            location.reload();
+        }
   }
+
+   onMount(async () => {
+        const csrfToken = Cookies.get("csrf_access_token");
+        const userInfo = await whoami(csrfToken);
+
+
+        if (userInfo.user_details) {
+            goto(`/dashboard/${userInfo.user_details.user_id}`);
+        }
+    })
 </script>
 
 <main class="login-container">
@@ -14,12 +61,14 @@
     <h1>Welcome Back</h1>
     <p class="subtitle">Please enter your details to sign in</p>
 
-    <form on:submit|preventDefault={handleLogin}>
+    <form onsubmit={login} >
+  <FormErrors bind:errors={formErrors} />
       <div class="input-group">
         <label for="email">Email</label>
         <input 
           id="email"
-          type="email" 
+          type="email"
+          name="email"
           placeholder="Enter your email" 
           bind:value={email}
           required
@@ -31,6 +80,7 @@
         <input 
           id="password"
           type="password" 
+          name="password"
           placeholder="Enter your password" 
           bind:value={password}
           required

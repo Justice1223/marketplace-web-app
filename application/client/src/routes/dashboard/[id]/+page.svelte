@@ -1,90 +1,118 @@
 <script>
   import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
   import { onMount } from "svelte";
+  import placeholder from "$lib/images/placeholder.jpg"
 
-  let userProfile = {
-    name: "Samanta Doe",
-    joinedDate: "February 06, 2017",
-    avatar: "/image/placeholder.jpg",
+  import { goto } from "$app/navigation";
+
+  import {logout, getUserPublic, getCategory} from "$lib/requests.js"
+  import {image_base} from "$lib/origin.js"
+  import Cookies from 'js-cookie'
+  import {whoami, fetchOrDefault} from "$lib/requests.js"
+    import Modal from "$lib/components/Modal.svelte";
+
+  let data = $state({});
+
+  const modes = {
+    RESPONDER: 1,
+    SENDER: 2
   };
+  let listings = $state([]);
 
-  let listings = [
-    {
-      title: "Macbook Pro 15inch",
-      image: "/image/placeholder.jpg",
-      postedOn: "Jun 27, 2017",
-      status: "Available",
-      location: "Manzanita, SFSU",
-      category: "Laptops",
-    },
-    {
-      title: "Study Table Combo",
-      image: "/image/placeholder.jpg",
-      postedOn: "Feb 12, 2017",
-      status: "Sold",
-      location: "J Paul Leonard Library, SFSU",
-      category: "Laptops",
-    },
-  ];
+  let recievedMessages = $state([]);
 
-  let stats = {
-    favoriteAds: 5,
-    archivedAds: 12,
-    pendingApproval: 23,
-  };
+  let activeMessageText = $state("");
+  let activeMessageMode = $state(modes.SENDER);
+  let sentMessages = $state([]);
 
-  let messages = [
-    {
-      sender: "John Smith",
-      content: "Is the Macbook Pro still available?",
-      timestamp: "2 hours ago",
-      listing: "Macbook Pro 15inch"
-    },
-    {
-      sender: "Sarah Johnson",
-      content: "I'm interested in the Study Table Combo",
-      timestamp: "1 day ago",
-      listing: "Study Table Combo"
+  let profileURL = $derived(data.profile_avatar ? `${image_base}/${data.profile_avatar}` : "");
+  function titleFor(status) {
+      switch (status) {
+          case 0:
+            return "Awaiting Response";
+          case 1:
+            return "Accepted";
+          case 2:
+            return "Denied";
+      }
+  }
+
+  function colorFor(status) {
+      switch (status) {
+          case 0:
+            return "orange";
+          case 1:
+            return "green";
+          case 2:
+            return "red";
+      }
+  }
+  onMount(async () => {
+      const csrfToken = Cookies.get("csrf_access_token");
+      const user = await whoami(csrfToken);
+
+      if (!user.user_details) {
+          goto("/login");
+      }
+
+      data = await getUserPublic(user.user_details.user_id);
+      listings = await fetchOrDefault(`/api/listing/user/${user.user_details.user_id}`, []);
+      recievedMessages = await fetchOrDefault(`/api/message/user/${user.user_details.user_id}`, []);
+      sentMessages = await fetchOrDefault(`/api/message/user/from/${user.user_details.user_id}`, []);
+      console.log($state.snapshot(sentMessages));
+
+      listings.forEach(async (value) => {
+        value.category = await getCategory(value.category_id);
+      })
+  });
+
+
+  async function handleLogout() {
+    const logoutSuccess = await logout(null);
+
+    if (logoutSuccess.ok) {
+        location.reload();
+    } else {
+          console.log(await logoutSuccess.json());
+          alert("error logging out");
     }
-  ];
+  }
 </script>
 
 <div class="dashboard-container">
+  <Modal>
+    <button><MaterialSymbol name="close" /> </button>
+    <textarea disabled value={activeMessageText}></textarea>
+    {#if activeMessageMode == modes.RESPONDER}
+      <div>
+        <button>Accept</button>
+        <button>Deny</button>
+      </div>
+      {:else if activeMessageMode == modes.SENDER}
+      <div>
+        <button>Delete Message</button>
+      </div>
+    {/if}
+  </Modal>
   <!-- User Profile Section -->
   <div class="profile-section">
     <div class="profile-card">
       <img
-        src={userProfile.avatar}
-        alt={userProfile.name}
+        src={profileURL ?? placeholder}
+        alt={data?.username || "Unknown"}
         class="profile-avatar"
       />
-      <h2>{userProfile.name}</h2>
-      <p>Joined {userProfile.joinedDate}</p>
+      <h2>{data?.username || "Unknown"}</h2>
+      <p>Joined {data?.registration_date || "Unknown"}</p>
       <button class="edit-profile-btn">Edit Profile</button>
     </div>
 
     <!-- Sidebar Navigation -->
     <nav class="dashboard-nav">
       <button class="nav-item active">
-        <span class="icon"><MaterialSymbol name="bar_chart" /></span>
-        My Stats
-      </button>
-      <button class="nav-item">
-        <span class="icon"><MaterialSymbol name="shopping_cart" /></span>
-        <span>Sold Listings</span>
-        <span class="count">{stats.archivedAds}</span>
-      </button>
-      <button class="nav-item">
-        <span class="icon"><MaterialSymbol name="pending_actions" /></span>
-        <span>Pending Sales</span>
-        <span class="count">{stats.pendingApproval}</span>
-      </button>
-    </nav>
-    <nav class="dashboard-nav">
-      <button class="nav-item active">
         Account Actions
       </button>
-      <button class="nav-item">
+      <button class="nav-item" onclick={handleLogout}>
         <span class="icon"><MaterialSymbol name="logout" /></span>
         Logout
       </button>
@@ -99,16 +127,42 @@
   <div class="listings-section">
     <!-- Messages Box -->
     <div class="messages-box">
-      <h2>Recent Messages</h2>
+      <h2>Recieved Messages</h2>
       <div class="messages-list">
-        {#each messages as message}
+      {#if recievedMessages.length === 0}
+        <h3>No outstanding messages...</h3>
+      {/if}
+        {#each recievedMessages as message}
           <div class="message-item">
             <div class="message-header">
-              <span class="sender">{message.sender}</span>
-              <span class="timestamp">{message.timestamp}</span>
+              <span class="sender">To: <a href="/dashboard/{message.receiver.user_id}">{message.receiver.username}</a></span>
+              <span class="timestamp">{message.sent_at}</span>
+              <span class="timestamp">Location: {message.location.location_name}</span>
+              <span class="sender">Location: {message.location.location_name}</span>
             </div>
-            <div class="message-content">{message.content}</div>
-            <div class="message-listing">Re: {message.listing}</div>
+            <div class="message-content">{message.message_text}</div>
+            <div class="message-listing">Re: {message.listing.prod_name}</div>
+            
+          </div>
+        {/each}
+      </div>
+            </div>
+    <div class="messages-box">
+      <h2>Sent Messages</h2>
+      <div class="messages-list">
+      {#if sentMessages.length === 0}
+        <h3>No outstanding messages...</h3>
+      {/if}
+        {#each sentMessages as message}
+          <div class="message-item">
+            <div class="message-header">
+              <span class="sender">To: <a href="/dashboard/{message.receiver.user_id}">{message.receiver.username}</a></span>
+              <span class="timestamp">{message.sent_at}</span>
+              <span class="timestamp">Location: {message.location.location_name}</span>
+              <span style="color: {colorFor(message.is_read)}">{titleFor(message.is_read)}</span>
+            </div>
+            <div class="message-content">{message.message_text}</div>
+            <div class="message-listing">Re: {message.listing.prod_name}</div>
           </div>
         {/each}
       </div>
@@ -122,35 +176,35 @@
         <div class="col">CATEGORY</div>
         <div class="col">ACTION</div>
       </div>
+      {#if listings.length === 0}
+        <h3>No listings posted yet...</h3>
+      {/if}
       {#each listings as listing}
         <div class="table-row">
           <a href="/listing" class="col">
             <img
-              src={listing.image}
-              alt={listing.title}
+              src={listing.prod_images}
+              alt={listing.prod_name}
               class="product-thumbnail"
             />
           </a>
-          <a href="/listing" class="col product-info">
-            <h3>{listing.title}</h3>
+          <a href="/listing/{listing.listing_id}" class="col product-info">
+            <h3>{listing.prod_name}</h3>
             <div class="details">
-              <p>Posted on: {listing.postedOn}</p>
+              <p>Title: {listing.header_text}</p>
+              <p>Posted on: {listing.listing_date}</p>
               <p class="status">
                 Status: <span
-                  class={listing.status === "Available" ? "active" : "inactive"}
-                  >{listing.status}</span
+                  class={listing.verified === "Y" ? "active" : "inactive"}
+                  >{listing.verified === "Y" ? "Verified" : "Awaiting Verification"}</span
                 >
               </p>
-              <p>Location: {listing.location}</p>
             </div>
           </a>
-          <div class="col">{listing.category}</div>
+          <div class="col">{listing.category?.category_name ?? "unknown"}</div>
           <div class="col actions">
-            <a href="/listing" class="action-btn view" title="View"
+            <a href="/listing/{listing.listing_id}" class="action-btn view" title="View"
               ><MaterialSymbol name="visibility" /></a
-            >
-            <a href="/listing/create" class="action-btn edit" title="Edit"
-              ><MaterialSymbol name="edit" /></a
             >
             <button class="action-btn delete" title="Delete"
               ><MaterialSymbol name="delete" /></button
@@ -273,6 +327,7 @@
   .message-item {
     padding: 1rem;
     border-bottom: 1px solid #eee;
+    position: relative;
   }
 
   .message-item:last-child {
@@ -365,6 +420,23 @@
   .action-btn:hover {
     background: #f8f9fa;
   }
+
+  .view-message-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    color: black;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
 
   /* Mobile Responsive Styles */
   @media screen and (max-width: 1024px) {

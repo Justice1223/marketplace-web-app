@@ -22,6 +22,7 @@ CORS(app, origins=[
 ])
 
 
+
 @app.route("/api/listing/<int:listing_id>", methods=["GET"])
 def get_listing(listing_id: int):
     connection = None
@@ -45,7 +46,8 @@ def get_listing(listing_id: int):
         if connection and cursor:
             cursor.close()
             connection.close()
-        
+
+
 # API route that returns a list of categories
 @app.route("/api/categories", methods=["GET"])
 def get_categories():

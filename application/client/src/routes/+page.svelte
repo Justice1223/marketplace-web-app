@@ -1,9 +1,11 @@
 <script>
   import backgroundImg from "$lib/images/home-bg.jpg";
-  import QuickSearch from "$lib/partials/QuickSearch.svelte";
+
   import PopularCategories from "$lib/partials/PopularCategories.svelte";
   import FeaturedListings from "$lib/partials/FeaturedListings.svelte";
   import CategoryOverview from "$lib/partials/CategoryOverview.svelte";
+  import ListingIcon from "$lib/components/ListingIcon.svelte";
+
 </script>
 
 <div>
@@ -19,7 +21,15 @@
       <PopularCategories />
     </div>
   </div>
-  <QuickSearch />
+  <!-- <QuickSearch /> -->
+  <div class="recent-listings-container">
+    <h2>Recent Listings</h2>
+    <div class="recent-items-container">
+      <ListingIcon id={31} />
+      <ListingIcon id={32} />
+      <ListingIcon id={33} />
+    </div>
+  </div>
   <FeaturedListings />
   <CategoryOverview />
 </div>

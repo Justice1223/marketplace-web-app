@@ -2,13 +2,26 @@
     import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
     import logo from "$lib/images/logo.png"
     import PersistentInput from "$lib/components/PersistentInput.svelte";
-    import Dropdown from "$lib/components/Dropdown.svelte"; 
     import { goto } from "$app/navigation";
+    import { getCategories, whoami } from "$lib/requests";
+    import { onMount } from "svelte"
 
+    import Cookies from 'js-cookie'
     let loginButton = $state();
-    let dropdown = $state();
 
     let searchQuery = $state("");
+    let categories = $state({ categories: [] });
+    let selectedCategory = $state(-1);
+
+    let user = $state({user_details: null});
+
+    $inspect(user);
+    onMount(async () => {
+      const csrfToken = Cookies.get("csrf_access_token");
+      categories = await getCategories();
+      user = await whoami(csrfToken);
+    });
+
 
     async function handleSearch() {
       if (searchQuery.length > 0) {
@@ -35,14 +48,27 @@
       </div>
       <div class="nav-search-area">
         <PersistentInput bind:value={searchQuery} storageKey="search-input" placeholder="Search Gator Exchange..." length={60} verticalPadding=0.8em horizontalPadding=0.4em />
-        
+        <select bind:value={selectedCategory} class="category-dropdown">
+          <option value={-1}>All Categories</option>
+          {#each categories.categories as category}
+            <!-- category is always an object with category_id and category_name -->
+            <option value={category.category_id}>{category.category_name}</option>
+          {/each}
+        </select>
         <button class="button-golden search-button" onclick={handleSearch}>
             <MaterialSymbol name="search" />
         </button>
       </div>
     </li>
     <li>
+        <a href="/about">About</a>
+    </li>
+    <li>
+      {#if user.user_details === null}
       <a bind:this={loginButton} href="/login" class="button-navbar button-transparent" >Login</a>
+      {:else}
+       <a bind:this={loginButton} href={`/dashboard/${user.user_details.user_id}`} class="button-navbar button-transparent" >Dashboard</a>
+      {/if}
         <a href="/listing/create" class="button-navbar button-golden">
           <MaterialSymbol name="add_circle" />Create Listing</a>
     </li>

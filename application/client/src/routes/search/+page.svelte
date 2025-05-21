@@ -7,12 +7,14 @@
   let {data} = $props();
 
   // Search parameters
-  let searchQuery = $state(data.params.q);
-  let sortBy = $state(data.params.sort ?? "recent");
+  let searchQuery = $state(data.params?.q ?? "");
+  let sortBy = $state(data.params?.sort ?? "recent");
   let viewMode = $state("grid"); // 'grid' or 'list'
 
   // Categories with counts
   let categories = $state({});
+
+  let selectedCategory = $state(-1);
 
   let results = $state({
     count: data.count,
@@ -22,9 +24,17 @@
     categories = await getCategories();
   });
 
-  async function doSearch() {
+  function handleSearch() {
+    // Implement search logic here, e.g., update URL with query and category
+    let params = new URLSearchParams();
+    if (searchQuery?.length) params.append('q', searchQuery);
+    if (selectedCategory !== -1) params.append('c', selectedCategory.toString());
 
+    const queryString = params.toString();
+    const url = queryString ? `/search?${queryString}` : '/search';
+    window.location.href = url;
   }
+
   // Track selected categories
   /**
    * @type {any[]}
@@ -41,25 +51,9 @@
     viewMode = mode;
   }
 
-  /**
-   * @param {{ target: { value: string; }; }} event
-   */
-  function handleSort(event) {
-    sortBy = event.target.value;
-  }
-
-  /**
-   * @param {string} category
-   */
-  function toggleCategory(category) {
-    if (selectedCategories.includes(category)) {
-      selectedCategories = selectedCategories.filter(c => c !== category);
-    } else {
-      selectedCategories = [...selectedCategories, category];
-    }
-
-  }
 </script>
+
+  <!-- Top search and category bar -->
 
 <div class="search-results-container">
   <!-- Results Content -->

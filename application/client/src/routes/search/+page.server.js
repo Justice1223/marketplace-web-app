@@ -8,19 +8,17 @@ export async function load({url}) {
     const sort = url.searchParams.get('sort');
 
     const queryPart = buildQueryParams([{n:'q', v: q}, {n:'c', v:c}, {n:'p', v:p}, {n:'sort', v:sort}]);
-
     const result = await fetch(`${local}/api/search${queryPart}`);
 
     if (!result.ok) {
         console.log("fetch error: " + result.statusText);
         return {results: {}};
-    }
+    } 
 
-    console.log("EEEEE");
     const resultsJson = await result.json();
     return {
-        results: resultsJson.results, 
-        count: resultsJson.count, 
+        results: resultsJson, 
+        count: resultsJson.length, 
         params: {
             q: q,
             c: c,
