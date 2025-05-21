@@ -46,7 +46,8 @@ def get_listing(listing_id: int):
         if connection and cursor:
             cursor.close()
             connection.close()
-        
+
+
 # API route that returns a list of categories
 @app.route("/api/categories", methods=["GET"])
 def get_categories():

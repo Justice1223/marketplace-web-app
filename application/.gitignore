@@ -1,4 +1,8 @@
 .env
+!.env.example
+env
+env_unix
+venv
 ploob.py
 
 __pycache__

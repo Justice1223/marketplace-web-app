@@ -23,6 +23,9 @@
 		"vite": "^6.3.3"
 	},
 	"dependencies": {
-		"express": "^4.21.2"
+		"dotenv": "^16.5.0",
+		"express": "^4.21.2",
+		"js-cookie": "^3.0.5",
+		"set-cookie-parser": "^2.7.1"
 	}
 }

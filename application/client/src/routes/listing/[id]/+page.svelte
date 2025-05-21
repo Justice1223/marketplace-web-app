@@ -1,38 +1,25 @@
 <script>
-  import { goto } from "$app/navigation";
-  import { page } from "$app/stores";
+    import { goto } from "$app/navigation";
+    import {image_base} from "$lib/origin.js"
+    import placeholder from "$lib/images/placeholder.jpg";
+    import { onMount } from "svelte";
+    import { getCategory, getUserPublic, getLocation } from "$lib/requests.js";
+    import MaterialSymbol from "$lib/components/MaterialSymbol.svelte";
 
-  import placeholder from "$lib/images/placeholder.jpg";
+  const {data} = $props();
 
-  // Get product name from URL parameter
-  $: productName = $page.url.searchParams.get('name') || "Macbook Computer";
-  $: console.log("Product Name from URL:", productName); // Debug log
-queueMicrotask
-  // Product data
-  $: product = {
-    name: productName,
-    price: 450,
-    seller: "Andrew",
-    category: "Electronics",
-    location: "Manzanita SFSU",
-    description: "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Officia laudantium beatae quod perspiciatis, neque dolores eos rerum, ipsa iste cum culpa numquam amet provident eveniet pariatur.",
-    specifications: {
-      "seller price": "$450",
-      added: "26th December",
-      brand: "Apple",
-      condition: "Used",
-    }
-  };
+  const listing = $derived(data.listing);
 
-  $: console.log("Product object:", product); // Debug log
+
+  let user = $state({});
+  let category = $state({});
+  let location = $state({});
 
   // Image carousel state
   let currentSlide = 0;
-  let slides = [
-    "https://placehold.co/600x400?text=Product+Image+1",
-    "https://placehold.co/600x400?text=Product+Image+2",
-    "https://placehold.co/600x400?text=Product+Image+3"
-  ];
+  let slides = $derived(
+      [`${image_base}/${listing.prod_images}`]
+  )
 
   function nextSlide() {
     currentSlide = (currentSlide + 1) % slides.length;
@@ -41,18 +28,27 @@ queueMicrotask
   function prevSlide() {
     currentSlide = (currentSlide - 1 + slides.length) % slides.length;
   }
+
+  onMount(async () => {
+    category = await getCategory(listing.category_id);
+    user = await getUserPublic(listing.seller_id);
+    location = await getLocation(listing.pickup_loc_id);
+  });
 </script>
 
 <div class="product-page">
   <div class="container">
     <!-- Product Header -->
     <div class="product-header">
-      <h1 class="product-title">{product.name}</h1>
+      <h1 class="product-title">{listing.prod_name}</h1>
       <div class="product-meta">
         <ul class="list-inline">
-          <li><i class="fa fa-user"></i> Posted By: <a href="/user-profile">{product.seller}</a></li>
-          <li><i class="fa fa-folder"></i> Category: <a href="/category">{product.category}</a></li>
-          <li><i class="fa fa-map-marker"></i> Location: <a href="/location">{product.location}</a></li>
+          <li class="fa">Posted By: <a href="/dashboard/{user.user_id}">{user.username}</a></li>
+          <li class="fa">Category: <a href="/search?c={category.category_id}" class="category-overview">
+                        <MaterialSymbol --color="var(--primary-color)" name={category.category_symbol}  />
+                        <span>{category.category_name}</span>
+                    </a></li>
+          <li class="fa">Location: <span>{location.location_name ?? "unspecified"}</span></li>
         </ul>
       </div>
     </div>
@@ -62,7 +58,7 @@ queueMicrotask
       <!-- Left Column - Images -->
       <div class="product-images">
         <div class="main-image">
-          <img src={slides[currentSlide]} alt={product.name} />
+          <img src={slides[currentSlide]} alt={listing.prod_name} />
           <button class="prev" onclick={prevSlide} aria-label="Previous image">❮</button>
           <button class="next" onclick={nextSlide} aria-label="Next image">❯</button>
         </div>
@@ -84,18 +80,18 @@ queueMicrotask
       <!-- Right Column - Details -->
       <div class="product-details">
         <div class="price-box">
-          <h2>${product.price}</h2>
+          <h2>${listing.selling_price}</h2>
         </div>
 
         <div class="seller-info">
-          <button class="offer-btn">Make an Offer</button>
+          <button class="contact-btn" onclick={() => goto(`/contact/${listing.listing_id}/${user.user_id}`)}>Contact Seller</button>
           <h3>Seller Information</h3>
           <div class="seller-profile">
             <a href="/dashboard" tabindex="0">
-              <img src={placeholder} alt="Seller Profile" class="seller-avatar" />
+              <img src={user.profile_avatar ?? placeholder} alt="Seller Profile" class="seller-avatar" />
             </a>
             <div class="seller-meta">
-              <a href="/dashboard" class="seller-name" tabindex="0">{product.seller}</a>
+              <a href="/dashboard" class="seller-name" tabindex="0">{user.username}</a>
               <span class="seller-listings">Total Listings: 12</span>
             </div>
           </div>
@@ -119,14 +115,15 @@ queueMicrotask
       <div class="tab-content">
         <div class="product-description">
           <h3>Product Description</h3>
-          <p>{product.description}</p>
+          <p>{listing.details_text}</p>
         </div>
 
         <div class="specifications">
           <h3>Product Specifications</h3>
+            {#if listing.prod_attribute}
           <table>
             <tbody>
-              {#each Object.entries(product.specifications) as [key, value]}
+              {#each Object.entries(listing.prod_attribute) as [key, value]}
                 <tr>
                   <td>{key}</td>
                   <td>{value}</td>
@@ -134,9 +131,13 @@ queueMicrotask
               {/each}
             </tbody>
           </table>
+            {:else}
+                <div class="center">
+                    <i class="big-text">No attributes specified...</i>
+                </div>
+            {/if}
         </div>
         <div class="contact-seller-end">
-          <button class="contact-btn" onclick={() => goto("/contact")}>Contact Seller</button>
         </div>
       </div>
     </div>
@@ -144,9 +145,25 @@ queueMicrotask
 </div>
 
 <style>
+  .big-text {
+    font-size: 36pt;
+    font-weight: 350;
+    color: gray;
+  }
+
+  .center {
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+  }
   .product-page {
     padding: 2rem 0;
     background: #f8f9fa;
+  }
+
+  .fa > span, .fa > a {
+      color: var(--primary-color);
   }
 
   .container {
@@ -173,6 +190,12 @@ queueMicrotask
 
   .product-meta {
     color: #666;
+  }
+
+  .category-overview {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
   }
 
   .list-inline {
@@ -378,6 +401,13 @@ queueMicrotask
   .seller-listings {
     color: #888;
     font-size: 0.95rem;
+  }
+
+  .fa {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.3em;
   }
 
   @media (max-width: 768px) {
