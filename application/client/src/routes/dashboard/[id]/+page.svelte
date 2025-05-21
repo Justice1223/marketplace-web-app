@@ -180,8 +180,10 @@
           <div class="message-item">
             <div class="message-header">
               <span class="sender">From: <a href="/dashboard/{message.sender.user_id}">{message.sender.username}</a></span>
-              <span class="timestamp">{message.sent_at}</span>
-              <span class="timestamp">Location: {message.location.location_name}</span>
+              <span class="right-info">
+                <span class="timestamp">Location: {message.location.location_name}</span>
+                <span class="timestamp">{message.sent_at}</span>
+              </span>
             </div>
             <div class="message-content">{message.message_text}</div>
             <div class="message-listing">Re: {message.listing.prod_name}</div>
@@ -387,6 +389,7 @@
     display: flex;
     justify-content: space-between;
     margin-bottom: 0.5rem;
+    align-items: flex-start;
   }
 
   .sender {
@@ -671,5 +674,24 @@
     .message-content {
       font-size: 0.85rem;
     }
+  }
+
+  .date-under-location {
+    display: block;
+    margin-left: 0;
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: #888;
+  }
+
+  .right-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: auto;
+    min-width: 140px;
+  }
+  .right-info .timestamp + .timestamp {
+    margin-top: 0.5rem;
   }
 </style>
