@@ -156,7 +156,7 @@
       <button class="nav-item active">
         Account Actions
       </button>
-      <button class="nav-item" onclick={handleLogout}>
+      <button class="nav-item logout-btn" onclick={handleLogout}>
         <span class="icon"><MaterialSymbol name="logout" /></span>
         Logout
       </button>
@@ -542,6 +542,24 @@
 
   .delete-btn:hover {
     background: #c82333;
+  }
+
+  .logout-btn {
+    transition: all 0.3s ease;
+  }
+
+  .logout-btn:hover {
+    background-color: #dc3545;
+    color: white;
+    transform: translateX(5px);
+  }
+
+  .logout-btn .icon {
+    transition: transform 0.3s ease;
+  }
+
+  .logout-btn:hover .icon {
+    transform: translateX(3px);
   }
 
   /* Mobile Responsive Styles */
