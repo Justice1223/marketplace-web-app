@@ -6,7 +6,10 @@ import setCookieParser from "set-cookie-parser"
 export async function fetchOrDefault(route, def, error = false) {
 
     try {
-        const result = await fetch(`${local}${route}`);
+        const result = await fetch(`${local}${route}`, {
+            method: "GET",
+            credentials: "include",
+        });
         if (!result.ok) {
             if (error) {
                 console.error("Fetch Failed: " + result.status);
