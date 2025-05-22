@@ -22,14 +22,6 @@
     </div>
   </div>
   <!-- <QuickSearch /> -->
-  <div class="recent-listings-container">
-    <h2>Recent Listings</h2>
-    <div class="recent-items-container">
-      <ListingIcon id={31} />
-      <ListingIcon id={32} />
-      <ListingIcon id={33} />
-    </div>
-  </div>
   <FeaturedListings />
   <CategoryOverview />
 </div>
@@ -87,5 +79,15 @@
 
   .goldenrod {
     color: goldenrod;
+  }
+
+  .recent-items-container {
+    display: flex;
+    flex-direction: row;
+    gap: 2em;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    margin-top: 1.5em;
   }
 </style>
