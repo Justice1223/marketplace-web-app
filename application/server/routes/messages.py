@@ -1,4 +1,3 @@
-
 from . import api_bp
 from ..models import Message
 
@@ -7,7 +6,7 @@ from ..forms import ContactForm
 from ..extensions import db
 
 from flask_jwt_extended import jwt_required, current_user
-from flask import jsonify
+from flask import jsonify, request
 from sqlalchemy.orm import joinedload
 
 """
@@ -63,6 +62,19 @@ def add_new_message():
 @api_bp.put("/message/<int:id>")
 @jwt_required()
 def respond_message(id: int):
+    message = Message.query.get(id)
+    if not message:
+        return jsonify({"error": "Message not found"}), 404
+    
+    if current_user.user_id != message.receiver_id:
+        return jsonify({"error": "Unauthorized"}), 403
+    
+    data = request.get_json()
+    if 'accepted' not in data:
+        return jsonify({"error": "Missing accepted field"}), 400
+    
+    message.is_read = 1 if data['accepted'] else 2
+    db.session.commit()
     return jsonify({"message": "success"}), 200
 
 @api_bp.get("/message/user/<int:id>")
@@ -78,3 +90,17 @@ def messages_from_user(id:int):
         joinedload(Message.sender),
         joinedload(Message.location),
     ).all())
+
+@api_bp.delete("/message/<int:id>")
+@jwt_required()
+def delete_message(id: int):
+    message = Message.query.get(id)
+    if not message:
+        return jsonify({"error": "Message not found"}), 404
+    
+    if current_user.user_id != message.sender_id:
+        return jsonify({"error": "Unauthorized"}), 403
+    
+    db.session.delete(message)
+    db.session.commit()
+    return jsonify({"message": "success"}), 200

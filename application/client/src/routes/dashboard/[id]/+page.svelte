@@ -6,12 +6,14 @@
   import { goto } from "$app/navigation";
 
   import {logout, getUserPublic, getCategory} from "$lib/requests.js"
-  import {image_base} from "$lib/origin.js"
+  import {image_base, local} from "$lib/origin.js"
   import Cookies from 'js-cookie'
   import {whoami, fetchOrDefault} from "$lib/requests.js"
     import Modal from "$lib/components/Modal.svelte";
 
   let data = $state({});
+  let showModal = $state(false);
+  let activeMessage = $state(null);
 
   const modes = {
     RESPONDER: 1,
@@ -66,6 +68,48 @@
       })
   });
 
+  async function deleteMessage(messageId) {
+    const csrfToken = Cookies.get("csrf_access_token");
+    const response = await fetch(`${local}/api/message/${messageId}`, {
+      method: 'DELETE',
+      credentials: "include",
+      headers: {
+        "X-CSRF-TOKEN": csrfToken,
+      }
+    });
+
+    if (response.ok) {
+      sentMessages = sentMessages.filter(msg => msg.message_id !== messageId);
+    } else {
+      alert("Failed to delete message");
+    }
+  }
+
+  async function respondToMessage(messageId, accepted) {
+    const csrfToken = Cookies.get("csrf_access_token");
+    const response = await fetch(`${local}/api/message/${messageId}`, {
+      method: 'PUT',
+      credentials: "include",
+      headers: {
+        "X-CSRF-TOKEN": csrfToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ accepted })
+    });
+
+    if (response.ok) {
+      recievedMessages = recievedMessages.filter(msg => msg.message_id !== messageId);
+    } else {
+      alert("Failed to respond to message");
+    }
+  }
+
+  function openMessage(message, mode) {
+    activeMessage = message;
+    activeMessageText = message.message_text;
+    activeMessageMode = mode;
+    showModal = true;
+  }
 
   async function handleLogout() {
     const logoutSuccess = await logout(null);
@@ -80,17 +124,17 @@
 </script>
 
 <div class="dashboard-container">
-  <Modal>
-    <button><MaterialSymbol name="close" /> </button>
+  <Modal bind:show={showModal}>
+    <button onclick={() => showModal = false}><MaterialSymbol name="close" /></button>
     <textarea disabled value={activeMessageText}></textarea>
     {#if activeMessageMode == modes.RESPONDER}
-      <div>
-        <button>Accept</button>
-        <button>Deny</button>
+      <div class="message-actions">
+        <button class="accept-btn" onclick={() => respondToMessage(activeMessage.message_id, true)}>Accept</button>
+        <button class="decline-btn" onclick={() => respondToMessage(activeMessage.message_id, false)}>Decline</button>
       </div>
       {:else if activeMessageMode == modes.SENDER}
-      <div>
-        <button>Delete Message</button>
+      <div class="message-actions">
+        <button class="delete-btn" onclick={() => deleteMessage(activeMessage.message_id)}>Delete Message</button>
       </div>
     {/if}
   </Modal>
@@ -112,7 +156,7 @@
       <button class="nav-item active">
         Account Actions
       </button>
-      <button class="nav-item" onclick={handleLogout}>
+      <button class="nav-item logout-btn" onclick={handleLogout}>
         <span class="icon"><MaterialSymbol name="logout" /></span>
         Logout
       </button>
@@ -127,7 +171,7 @@
   <div class="listings-section">
     <!-- Messages Box -->
     <div class="messages-box">
-      <h2>Recieved Messages</h2>
+      <h2>Received Messages</h2>
       <div class="messages-list">
       {#if recievedMessages.length === 0}
         <h3>No outstanding messages...</h3>
@@ -135,14 +179,18 @@
         {#each recievedMessages as message}
           <div class="message-item">
             <div class="message-header">
-              <span class="sender">To: <a href="/dashboard/{message.receiver.user_id}">{message.receiver.username}</a></span>
-              <span class="timestamp">{message.sent_at}</span>
-              <span class="timestamp">Location: {message.location.location_name}</span>
-              <span class="sender">Location: {message.location.location_name}</span>
+              <span class="sender">From: <a href="/dashboard/{message.sender.user_id}">{message.sender.username}</a></span>
+              <span class="right-info">
+                <span class="timestamp">Location: {message.location.location_name}</span>
+                <span class="timestamp">{message.sent_at}</span>
+              </span>
             </div>
             <div class="message-content">{message.message_text}</div>
             <div class="message-listing">Re: {message.listing.prod_name}</div>
-            
+            <div class="message-actions">
+              <button class="accept-btn">Accept</button>
+              <button class="decline-btn">Decline</button>
+            </div>
           </div>
         {/each}
       </div>
@@ -163,6 +211,9 @@
             </div>
             <div class="message-content">{message.message_text}</div>
             <div class="message-listing">Re: {message.listing.prod_name}</div>
+            <div class="message-actions">
+              <button class="delete-btn">Delete</button>
+            </div>
           </div>
         {/each}
       </div>
@@ -338,6 +389,7 @@
     display: flex;
     justify-content: space-between;
     margin-bottom: 0.5rem;
+    align-items: flex-start;
   }
 
   .sender {
@@ -437,6 +489,81 @@
     cursor: pointer;
   }
 
+  .message-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .view-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .accept-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .decline-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .delete-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .view-btn:hover {
+    background: goldenrod;
+  }
+
+  .accept-btn:hover {
+    background: #218838;
+  }
+
+  .decline-btn:hover {
+    background: #c82333;
+  }
+
+  .delete-btn:hover {
+    background: #c82333;
+  }
+
+  .logout-btn {
+    transition: all 0.3s ease;
+  }
+
+  .logout-btn:hover {
+    background-color: #dc3545;
+    color: white;
+    transform: translateX(5px);
+  }
+
+  .logout-btn .icon {
+    transition: transform 0.3s ease;
+  }
+
+  .logout-btn:hover .icon {
+    transform: translateX(3px);
+  }
 
   /* Mobile Responsive Styles */
   @media screen and (max-width: 1024px) {
@@ -547,5 +674,24 @@
     .message-content {
       font-size: 0.85rem;
     }
+  }
+
+  .date-under-location {
+    display: block;
+    margin-left: 0;
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: #888;
+  }
+
+  .right-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: auto;
+    min-width: 140px;
+  }
+  .right-info .timestamp + .timestamp {
+    margin-top: 0.5rem;
   }
 </style>
