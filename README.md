@@ -1,24 +1,144 @@
-# csc648 Repository
+# 🎓 Student Marketplace Web Application
 
-## Please when ready add your teams application URL or IP to the repository description. This will help with grading. Teams are expected to keep this value up to date.
-### Product URL: https://ralgazi.com
-## Please do the following steps before completing Milestone 0.
-1. Change the name of the repository. All that needs to change is the NN to your respective team number. Team numbers whose value is less than 10, please pad with a 0. Ex team 1 is Team01 team 11 is Team11. Please make sure to also remove the username from the repository as well. Teams with incorrectly name repository will have points deducted from their milestone 0 grades.
-      - Please follow the naming convention assigned by your instructor.
+A full-stack **commercial marketplace web application for university students** to buy, sell, and browse second-hand products in a secure campus-only environment.
 
-1. PLEASE REMOVE THE USERNAME FROM THE REPOSITORY NAME!!!
+This project was developed as part of a **San Francisco State University software engineering team project**, with a focus on scalable frontend architecture, clean RESTful APIs, and responsive user experience.
 
-2. Add ALL members of your team to this repository. For it to count, they must ACCEPT the invite.
+---
 
-3. Fill out the table below
+## 🚀 Project Overview
 
+This platform allows students to:
 
-| Student Name | School Email | GitHub Username |
-|    :---:     |     :---:     |     :---:       |
-| Zari M Haidarian      | zhaidarian@sfsu.edu              | zarihaidarian                |
-| Jiabao Yang      | jyang39@sfsu.edu              | Justice1223                |
-| Chu Yi Aaron Herr      | cherr1@sfsu.edu              | SpinnerX                |
-| Nipun Taneja      | ntaneja@sfsu.edu              | Wolfy93                |
-| Ryan Raphael Ichiro Algazi      | ralgazi@sfsu.edu              | JohnSmoit                |
+* Create and manage personal listings
+* Search and filter products by category and price
+* View detailed product pages with image galleries
+* Contact sellers through in-site messaging
+* Manage personal profiles and listings
+* Use responsive pages across desktop and mobile browsers
 
-## NO code needs to be stored in the root of your repository. You may rename the application folder if you like to your team's application name. But all source code related to your team's application should be stored inside the application folder.
+The system was designed around a **vertical prototype approach**, covering the full user flow from authentication to listing creation and buyer-seller communication.
+
+---
+
+## 🛠 Tech Stack
+
+### Frontend
+
+* **SvelteKit**
+* JavaScript / TypeScript
+* CSS / Responsive Layout
+
+### Backend
+
+* **Node.js**
+* Express.js
+
+### Database
+
+* MySQL
+
+### Collaboration / DevOps
+
+* Git + GitHub branching workflow
+* Pull requests and code reviews
+* Agile team collaboration
+
+---
+
+## ✨ Core Features
+
+### 🔐 Authentication
+
+* Login page
+* Register page
+* Password confirmation validation
+
+### 🏠 Marketplace Browsing
+
+* Homepage with search bar and navigation
+* Search result page with:
+
+  * item title
+  * price
+  * description
+  * image
+  * category filters
+
+### 📦 Listing Management
+
+* Create new listings
+* Upload multiple product images
+* Add categories
+* Set price and descriptions
+* Personal profile page for seller listings
+
+### 💬 Buyer-Seller Communication
+
+* Contact seller page
+* Select meeting location
+* Mini map prototype
+* Leave custom messages
+
+### 👤 Profile Management
+
+* User profile page
+* Personal listing dashboard
+* Quick access navigation
+
+---
+
+## 👨‍💻 My Contributions (Front-End Lead)
+
+As the **Front-End Lead**, I owned the design and implementation of the client-side architecture.
+
+### My main responsibilities:
+
+* Led **3 front-end developers** using GitHub branch
+* Designed reusable **SvelteKit UI components and routes**
+* Built:
+
+  * Homepage
+  * Login / Register pages
+  * Search result page with category filters
+  * Product detail page
+  * Profile page
+  * Listing creation page
+  * Contact seller page
+* Improved maintainability through modular route-based design
+* Ensured responsive rendering for desktop and mobile browsers
+
+---
+
+## 🧠 Engineering Highlights
+
+* Applied **component-based frontend design** for maintainability
+* Used **route-driven architecture in SvelteKit**
+* Implemented **dynamic filtering and conditional rendering**
+* Supported project requirement of **50 concurrent users**
+* Designed for **clean client-server separation**
+
+---
+
+## 📚 What I Learned
+
+This project strengthened my experience in:
+
+* Frontend architecture design
+* Team leadership in Git workflows
+* Responsive UI prototyping
+* Full-stack collaboration
+
+---
+
+## 🎯 Why This Project Matters
+
+This project demonstrates:
+
+* Real-world full-stack product thinking
+* Frontend leadership experience
+* Team collaboration at scale
+* User-focused marketplace workflows
+* Practical web engineering using modern frameworks
+
+It is highly relevant for **software engineering internships and new grad roles**, especially in product-focused companies such as **TikTok, ByteDance, Meta, and startup environments**.
